@@ -1,3 +1,4 @@
+import { tryDiagnosticNotifications } from '@/lib/diagnostics/notifications';
 import { requireAdminUser } from '@/lib/admin/server';
 import { adminAction, adminWorkspace } from '@/lib/diagnostics/server';
 import { failure, input, json } from '@/lib/diagnostics/http';
@@ -14,7 +15,9 @@ catch (e) {
 export async function POST(request: Request) { try {
     const user = await requireAdminUser(request, ['admin']);
     await rateLimit(user.userId + ':diagnostic-admin', 30);
-    return json(await adminAction({ userId: user.userId, role: 'admin' }, await input(request)));
+    const result=await adminAction({ userId: user.userId, role: 'admin' }, await input(request));
+    await tryDiagnosticNotifications();
+    return json(result);
 }
 catch (e) {
     return failure(e);

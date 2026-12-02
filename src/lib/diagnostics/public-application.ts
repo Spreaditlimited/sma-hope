@@ -49,4 +49,5 @@ export async function claimPublicClinicianApplication(userId: string) {
     if ((result as {affectedRows:number}).affectedRows)
       await audit(connection, {userId,role:'account'}, 'clinician.email_confirmed', pending[0].id);
   });
+  await tryDiagnosticNotifications();
 }

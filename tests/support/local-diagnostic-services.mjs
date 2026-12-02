@@ -1,5 +1,5 @@
 // Isolated test-process provider double. Never import in application code.
-if(process.env.NODE_ENV==='production'||!['@127.0.0.1:33317/smahope_test','@127.0.0.1:33327/smahope_test'].some(value=>process.env.SMAHOPE_TEST_DATABASE_URL?.includes(value))||!['http://localhost:3041','http://localhost:3049'].includes(process.env.SMAHOPE_AUTH_URL))throw Error('Diagnostic fixtures require an isolated local test database');
+if(process.env.NODE_ENV==='production'||!['@127.0.0.1:33317/smahope_test','@127.0.0.1:33327/smahope_test'].some(value=>process.env.SMAHOPE_TEST_DATABASE_URL?.includes(value))||!['http://localhost:3041','http://localhost:3049','http://localhost:3051'].includes(process.env.SMAHOPE_AUTH_URL))throw Error('Diagnostic fixtures require an isolated local test database');
 const original=globalThis.fetch;const uploads=new Map();let n=0;
 globalThis.fetch=async(input,init={})=>{
  const u=String(input);

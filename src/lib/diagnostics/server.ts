@@ -5,7 +5,7 @@ import type { PoolConnection } from 'mysql2/promise';
 import type { RowDataPacket } from 'mysql2';
 import { getPool } from '@/lib/database/pool';
 import { CONSULTATION_SCOPE, CONSENT_VERSION, DiagnosticError, assertTransition, caseInput, clinicianInput, choice, id, integer, moneyKobo, object, OUTCOMES, text } from './domain';
-import { queueDiagnosticNotification } from './notifications';
+import { queueDiagnosticNotification, queueClinicianEmail } from './notifications';
 import { storageConfigured, verifyStorage } from './storage';
 export type Actor = {
     userId: string;
@@ -89,6 +89,7 @@ export async function applyClinician(actor: Actor, raw: unknown, notificationSou
         const cid = randomUUID();
         await db.query(`INSERT INTO diagnostic_clinicians(id,user_id,full_name,registration_number,specialty,workplace,state,phone,availability,default_remuneration,country_code,registration_authority,verification_url,licence_expiry,volunteer_consent,nigeria_assessment_approved,credential_required) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)`, [cid, actor.userId, v.fullName, v.registrationNumber, v.specialty, v.workplace, v.state, v.phone, v.availability, v.defaultRemuneration, v.countryCode, v.registrationAuthority, v.verificationUrl, v.licenceExpiry||null, v.volunteerConsent, v.countryCode==='NG']);
         await queueDiagnosticNotification(db,'clinician',notificationSource || cid);
+        await queueClinicianEmail(db,'doctor_receipt',cid,actor.userId,{international:v.countryCode!=='NG'});
         await audit(db, actor, 'clinician.applied', cid);
         return { id: cid };
     });
@@ -204,6 +205,8 @@ export async function adminAction(actor: Actor, raw: unknown) {
             if(status==='approved'&&c[0].licence_expiry&&(!until||new Date(until).getTime()>new Date(c[0].licence_expiry).getTime()))throw new DiagnosticError('Verification cannot extend beyond the licence expiry.');
             const nigeriaApproved=status==='approved'&&(c[0].country_code==='NG'||v.nigeriaAssessmentApproved===true);
             await db.query(`UPDATE diagnostic_clinicians SET status=?,verification_reference=?,verified_until=?,verified_by=?,nigeria_assessment_approved=? WHERE id=?`, [status, ref, until, actor.userId,nigeriaApproved,cid]);
+            if(c[0].status!==status||Boolean(c[0].nigeria_assessment_approved)!==Boolean(nigeriaApproved))
+                await queueClinicianEmail(db,'doctor_decision',cid,c[0].user_id,{status,nigeriaAssessmentApproved:nigeriaApproved,international:c[0].country_code!=='NG'},randomUUID());
             await audit(db, actor, 'clinician.' + status, cid, { reference: ref, verifiedUntil: until, nigeriaAssessmentApproved:nigeriaApproved,countryCode:c[0].country_code });
             return { ok: true };
         }
@@ -270,6 +273,7 @@ export async function adminAction(actor: Actor, raw: unknown) {
             const remuneration = d[0].country_code!=='NG'||d[0].default_remuneration === 'donated' ? 'donated' : 'paid';
             const offeredFee = d[0].country_code==='NG'?Number(s[0].consultation_fee_kobo):0, agreedFee = remuneration === 'donated' ? 0 : offeredFee;
             await db.query(`UPDATE diagnostic_cases SET clinician_id=?,fee_kobo=?,offered_fee_kobo=?,remuneration=?,fee_scope=?,status='assigned',version=version+1,updated_at=NOW(3) WHERE id=?`, [cid,agreedFee,offeredFee,remuneration,CONSULTATION_SCOPE,c.id]);
+            await queueClinicianEmail(db,'doctor_assignment',c.id,d[0].user_id,{caseId:c.id,international:d[0].country_code!=='NG'});
             await audit(db, actor, 'case.assigned', c.id, { clinicianId: cid, feeKobo: agreedFee, offeredFeeKobo:offeredFee, remuneration, scope: CONSULTATION_SCOPE });
             return { ok: true };
         }
