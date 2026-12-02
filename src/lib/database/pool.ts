@@ -8,8 +8,8 @@ export function getPool() {
   if (shared.smahopePool) return shared.smahopePool;
   if (process.env.NODE_ENV !== "production" && process.env.SMAHOPE_TEST_DATABASE_URL) {
     const test = new URL(process.env.SMAHOPE_TEST_DATABASE_URL);
-    if(test.host!=="127.0.0.1:33317" || test.username!=="smahope_test" || test.pathname!=="/smahope_test" || !test.password)throw new Error("Invalid isolated test database");
-    shared.smahopePool=createPool({host:test.hostname,port:33317,user:test.username,password:decodeURIComponent(test.password),database:"smahope_test",connectionLimit:3,timezone:"Z",decimalNumbers:true});
+    if(!["127.0.0.1:33317","127.0.0.1:33327"].includes(test.host) || test.username!=="smahope_test" || test.pathname!=="/smahope_test" || !test.password)throw new Error("Invalid isolated test database");
+    shared.smahopePool=createPool({host:test.hostname,port:Number(test.port),user:test.username,password:decodeURIComponent(test.password),database:"smahope_test",connectionLimit:3,timezone:"Z",decimalNumbers:true});
     return shared.smahopePool;
   }
   const url = new URL(process.env.SMAHOPE_DATABASE_URL || "mysql://invalid");

@@ -6,13 +6,13 @@ import styles from './diagnostics.module.css';
 type SelectProps = {
   name:string; label:string; defaultValue:string;
   options:ReadonlyArray<{value:string;label:string}>;
-  help?:string; disabled?:boolean; required?:boolean; placeholder?:string; compact?:boolean;
+  help?:string; disabled?:boolean; required?:boolean; placeholder?:string; compact?:boolean; onValueChange?:(value:string)=>void;
 };
-export function DiagnosticSelectField({name,label,defaultValue,options,help,disabled=false,required=false,placeholder,compact=false}:SelectProps) {
+export function DiagnosticSelectField({name,label,defaultValue,options,help,disabled=false,required=false,placeholder,compact=false,onValueChange}:SelectProps) {
   const id=useId();
   return <div className={compact ? styles.preferenceField : styles.selectField}>
     <label htmlFor={id}>{label}</label>
-    <Select.Root name={name} defaultValue={defaultValue} disabled={disabled} required={required}>
+    <Select.Root name={name} defaultValue={defaultValue} disabled={disabled} required={required} onValueChange={onValueChange}>
       <Select.Trigger id={id} className={`book-marketplace-trigger ${styles.preferenceTrigger}`} aria-describedby={help ? id+'-help' : undefined}>
         <Select.Value placeholder={placeholder}/>
         <Select.Icon className="book-marketplace-chevron"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></Select.Icon>

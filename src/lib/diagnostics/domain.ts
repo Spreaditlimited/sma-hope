@@ -26,8 +26,22 @@ export function caseInput(raw: unknown) {
         throw new DiagnosticError('Please confirm consent to hold this record and share it with the assigned clinician.');
     return { patientName: text(v.patientName, 'patient name', 180, 2), ageMonths, state: choice(v.state, STATES, 'state'), lga: text(v.lga, 'LGA', 100), phone: text(v.phone, 'contact number', 30, 7), relationship, concerns: text(v.concerns, 'your concerns', 4000, 20), history: text(v.history ?? '', 'previous assessment', 4000, 0), registryConsent: v.registryConsent === true };
 }
-export function clinicianInput(raw: unknown) { const v = object(raw); if (v.consent !== true)
-    throw new DiagnosticError('Please agree to verification and private case handling.'); return { defaultRemuneration: choice(v.defaultRemuneration ?? 'paid', ['paid', 'donated'], 'consultation preference'), fullName: text(v.fullName, 'full name', 180, 2), registrationNumber: text(v.registrationNumber, 'MDCN registration', 80), specialty: text(v.specialty, 'specialty', 180), workplace: text(v.workplace, 'workplace', 240), state: choice(v.state, STATES, 'state'), phone: text(v.phone, 'phone', 30, 7), availability: text(v.availability, 'availability', 1000, 10) }; }
+export function clinicianInput(raw: unknown) {
+ const v=object(raw);
+ if(v.consent!==true) throw new DiagnosticError('Please agree to verification and private case handling.');
+ const countryCode=text(v.countryCode ?? 'NG','country of clinical practice',2);
+ // Codes are checked against ISO country options at both API entry points.
+ if(!/^[A-Z]{2}$/.test(countryCode)) throw new DiagnosticError('Select your country of clinical practice.');
+ const international=countryCode!=='NG';
+ const defaultRemuneration=choice(v.defaultRemuneration ?? (international?'donated':'paid'),['paid','donated'],'consultation preference');
+ if(international && (defaultRemuneration!=='donated'||v.volunteerConsent!==true)) throw new DiagnosticError('International clinicians join as volunteers. Please confirm that you will donate your services.');
+ const registrationAuthority=text(v.registrationAuthority ?? (countryCode==='NG'?'Medical and Dental Council of Nigeria (MDCN)':''),'medical regulator',180,3);
+ const verificationUrl=text(v.verificationUrl ?? '','official verification link',500,0);
+ if(verificationUrl) {let u:URL;try{u=new URL(verificationUrl);}catch{throw new DiagnosticError('Enter a valid HTTPS regulator verification link.');}if(u.protocol!=='https:'||u.username||u.password)throw new DiagnosticError('Enter a valid HTTPS regulator verification link.');}
+ const licenceExpiry=text(v.licenceExpiry ?? '','licence expiry',10,0);
+ if(licenceExpiry && (!/^20\d{2}-\d{2}-\d{2}$/.test(licenceExpiry)||!Number.isFinite(Date.parse(licenceExpiry))||new Date(licenceExpiry+'T23:59:59Z').getTime()<=Date.now()||new Date(licenceExpiry).toISOString().slice(0,10)!==licenceExpiry))throw new DiagnosticError('Enter a valid future licence expiry date.');
+ return {countryCode,registrationAuthority,verificationUrl,licenceExpiry,volunteerConsent:international,defaultRemuneration,fullName:text(v.fullName,'full name',180,2),registrationNumber:text(v.registrationNumber,'medical registration',80),specialty:text(v.specialty,'specialty',180),workplace:text(v.workplace,'workplace',240),state:international?text(v.state,'licensing region or place of practice',120,2):choice(v.state,STATES,'state'),phone:text(v.phone,'phone',30,7),availability:text(v.availability,'availability',1000,10)};
+}
 export function moneyKobo(raw: unknown) { const value = text(raw, 'amount in naira', 15); if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(value))
     throw new DiagnosticError('Enter a naira amount with at most two decimal places.'); const [n, f = ''] = value.split('.'); const result = Number(n) * 100 + Number(f.padEnd(2, '0')); return integer(result, 'amount', 99999999999, 1); }
 export function formatNaira(kobo: number | null) { return kobo === null ? 'Not set' : new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(kobo / 100); }

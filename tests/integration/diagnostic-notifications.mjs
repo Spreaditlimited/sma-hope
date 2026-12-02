@@ -5,9 +5,9 @@ import {randomUUID} from 'node:crypto';
 import mysql from 'mysql2/promise';
 import {hashPassword} from 'better-auth/crypto';
 const env=parseEnv(fs.readFileSync('/private/tmp/sma-lms-test.env','utf8')),u=new URL(env.SMAHOPE_TEST_DATABASE_URL);
-if(u.host!=='127.0.0.1:33317'||u.pathname!=='/smahope_test')throw Error('Isolated synthetic database required');
-const db=await mysql.createConnection({host:u.hostname,port:33317,user:u.username,password:decodeURIComponent(u.password),database:'smahope_test'});
-const origin='http://localhost:3041',password='Synthetic-Password-'+randomUUID(),owned=[],caseIds=[],mailFile='/private/tmp/sma-clinician-test-mail.json';let n=0;
+if(!['127.0.0.1:33317','127.0.0.1:33327'].includes(u.host)||u.pathname!=='/smahope_test')throw Error('Isolated synthetic database required');
+const db=await mysql.createConnection({host:u.hostname,port:Number(u.port),user:u.username,password:decodeURIComponent(u.password),database:'smahope_test'});
+const origin=env.SMAHOPE_AUTH_URL||'http://localhost:3041',password='Synthetic-Password-'+randomUUID(),owned=[],caseIds=[],mailFile='/private/tmp/sma-clinician-test-mail.json';let n=0;
 const check=s=>console.log('PASS '+(++n)+' '+s);
 async function api(path,{method='GET',body,cookie='',captcha='register',site=origin}={}){
  return fetch(origin+path,{method,headers:{Cookie:cookie,...(method==='POST'?{Origin:site,'Content-Type':'application/json','x-captcha-token':captcha}:{})},body:body===undefined?undefined:JSON.stringify(body),redirect:'manual'});
@@ -28,7 +28,7 @@ async function login(email,password,scope='account'){
 function mailLink(email){
  const mails=JSON.parse(fs.readFileSync(mailFile,'utf8'));const raw=[...mails].reverse().find(m=>m.includes(email));assert.ok(raw,'A password email must reach local SMTP');
  const decoded=raw.replace(/=\r\n/g,'').replace(/=([A-F0-9]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
- const match=decoded.match(/http:\/\/localhost:3041\/api\/auth\/reset-password\/[^\s<]+/);assert.ok(match,'Email must contain a reset link');return new URL(match[0]);
+ const match=decoded.match(/http:\/\/localhost:\d+\/api\/auth\/reset-password\/[^\s<]+/);assert.ok(match,'Email must contain a reset link');return new URL(match[0]);
 }
 async function setup(email){
  const link=mailLink(email),response=await fetch(link,{redirect:'manual'});assert.equal(response.status,302,'Emailed reset link redirects to password form');
@@ -39,7 +39,7 @@ async function setup(email){
  return login(email,password);
 }
 const email='notification-doctor-'+randomUUID()+'@example.test';
-const application={email,fullName:'Synthetic Notification Doctor',registrationNumber:'TEST-'+randomUUID(),specialty:'Paediatrics',workplace:'Synthetic workplace',state:'Lagos',phone:'08000000000',availability:'Synthetic availability only',consent:true,terms:true};
+const application={email,fullName:'Synthetic Notification Doctor',verificationUrl:'https://www.mdcn.gov.ng/',registrationNumber:'TEST-'+randomUUID(),specialty:'Paediatrics',workplace:'Synthetic workplace',state:'Lagos',phone:'08000000000',availability:'Synthetic availability only',consent:true,terms:true};
 async function notification(kind,source){const [[row]]=await db.query('SELECT * FROM diagnostic_notifications WHERE event_key=?',[kind+':'+source]);assert.ok(row,'Notification must be saved');return row;}
 async function flush(){const response=await api('/api/cron/diagnostic-notifications',{cookie:''});assert.equal(response.status,401);return fetch(origin+'/api/cron/diagnostic-notifications',{headers:{Authorization:'Bearer synthetic-notification-cron-secret-2026'}});}
 async function delivered(kind,source){for(let i=0;i<5;i++){const row=await notification(kind,source);if(row.status==='sent')return row;await flush();}throw Error('Notification did not reach SMTP');}

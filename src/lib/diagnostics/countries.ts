@@ -1,0 +1,14 @@
+// ISO 3166-1 country and territory codes. Country of practice, never nationality.
+export const COUNTRY_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(' ');
+export function countryName(code: string) { return new Intl.DisplayNames(['en'], {type:'region'}).of(code) || code; }
+export const COUNTRY_OPTIONS = COUNTRY_CODES.map(value => ({value,label:countryName(value)})).sort((a,b)=>a.label.localeCompare(b.label,'en'));
+export function registrationGuidance(code: string) {
+ const known: Record<string,{authority:string;number:string;region:string;help:string}> = {
+ NG:{authority:'Medical and Dental Council of Nigeria (MDCN)',number:'MDCN registration number',region:'State or FCT',help:'Provide your current MDCN practising licence or an official record confirming current authorisation to practise.'},
+ GB:{authority:'General Medical Council (GMC)',number:'GMC reference number',region:'City or region of practice',help:'Provide your GMC registration and evidence of a current licence to practise. Registration alone is not sufficient.'},
+ US:{authority:'',number:'State medical licence number',region:'Licensing state or territory',help:'Name the state medical board that issued your licence and provide evidence of current authorisation in that state.'},
+ CA:{authority:'',number:'Provincial or territorial registration number',region:'Licensing province or territory',help:'Name your provincial or territorial medical regulator and provide evidence of current authorisation to practise.'},
+ AU:{authority:'Medical Board of Australia / Ahpra',number:'Medical registration number',region:'State or territory of practice',help:'Provide your current medical registration and its applicable conditions, using your Ahpra record or current registration evidence.'},
+ };
+ return known[code] || {authority:'',number:'Medical registration or licence number',region:'State province or region of practice',help:'Name the medical regulator responsible for your country or jurisdiction and provide current authorisation to practise. A degree certificate alone is not proof of current practice.'};
+}

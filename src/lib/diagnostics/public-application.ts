@@ -1,3 +1,4 @@
+import { COUNTRY_CODES } from './countries';
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { RowDataPacket } from 'mysql2';
@@ -9,6 +10,7 @@ import { applyClinician, audit, transaction } from './server';
 
 export async function publicClinicianApplication(raw: unknown) {
   const v = object(raw), profile = clinicianInput(v);
+  if(!COUNTRY_CODES.includes(profile.countryCode)) throw new DiagnosticError('Select a valid country of clinical practice.');
   const email = text(v.email, 'email address', 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || v.terms !== true)
     throw new DiagnosticError('Enter your email and accept the terms and privacy notice.');

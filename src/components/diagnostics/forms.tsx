@@ -6,6 +6,7 @@ import { CaptchaNotice } from '@/components/captcha-notice';
 import { useState, type FormEvent } from 'react';
 import { STATES } from '@/lib/diagnostics/domain';
 import styles from './diagnostics.module.css';
+import { COUNTRY_OPTIONS, registrationGuidance } from '@/lib/diagnostics/countries';
 export function StateField() { return <DiagnosticSelectField name="state" label="State or FCT" required defaultValue="" placeholder="Select your state or FCT" options={STATES.map(state => ({value:state,label:state}))}/>; }
 export function ConcernForm({ intakeOpen, onSaved, publicReport = false }: {
     publicReport?: boolean;
@@ -46,24 +47,32 @@ export function ConcernForm({ intakeOpen, onSaved, publicReport = false }: {
  <label className={`${styles.check} editor-checkbox`}><input name="registryConsent" type="checkbox"/><span>You may contact me about joining a future SMA registry. Optional. This does not enrol me in research or authorise publication of my information.</span></label>
  {publicReport && <label className={`${styles.check} editor-checkbox`}><input name="terms" type="checkbox" required/><span>I agree to the <Link href="/terms">terms</Link> and <Link href="/privacy-policy">privacy notice</Link>. Submitting this form creates my private SMA Hope account and sends me a secure password setup link.</span></label>}{publicReport && <CaptchaNotice />}<button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Saving your report…' : 'Submit concern securely'}</button></fieldset>{error && <p role="alert">{error}</p>}</form>;
 }
-export function ClinicianForm({ onSaved, publicApplication = false }: {
-    publicApplication?: boolean;
-    onSaved: () => void;
-}) {
-    const [busy, setBusy] = useState(false), [error, setError] = useState('');
-    async function submit(e: FormEvent<HTMLFormElement>) { e.preventDefault(); if (busy)
-        return; setBusy(true); setError(''); const d = new FormData(e.currentTarget); try {
-        const r = await fetch(publicApplication ? '/api/clinician-applications' : '/api/diagnostics', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(publicApplication ? await captchaHeaders('register') : {}) }, body: JSON.stringify({ action: 'apply', ...Object.fromEntries(d), consent: d.has('consent'), terms: d.has('terms') }) });
-        const v = await r.json();
-        if (!r.ok)
-            throw new Error(v.error);
-        onSaved();
-    }
-    catch (e) {
-        setError(e instanceof Error ? e.message : 'Please try again.');
-    }
-    finally {
-        setBusy(false);
-    } }
-    return <form className={styles.form} onSubmit={submit}><fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0,display:'contents'}}><legend className={styles.srOnly}>Clinician application</legend><div className={styles.grid}>{publicApplication && <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254}/><small>Your password setup link is sent here.</small></label>}<label>Full professional name<input name="fullName" required maxLength={180}/></label><label>MDCN registration number<input name="registrationNumber" required maxLength={80}/></label><label>Specialty<input name="specialty" required maxLength={180}/></label><label>Hospital or practice<input name="workplace" required maxLength={240}/></label><StateField /><label>Contact number<input name="phone" type="tel" required minLength={7} maxLength={30}/></label></div><ConsultationPreferenceField name="defaultRemuneration" label="Consultation preference" defaultValue="paid" disabled={busy} help="This is your ongoing preference. You can change it in your account or choose differently for an individual case before accepting it."/><label>Your availability and proposed role<textarea name="availability" required minLength={10} maxLength={1000}/></label><label className={`${styles.check} editor-checkbox`}><input name="consent" type="checkbox" required/><span>I agree to professional credential and identity verification, private case handling and a written consultation scope before accepting work. I understand applying does not grant access to patient records.</span></label>{publicApplication && <label className={`${styles.check} editor-checkbox`}><input name="terms" type="checkbox" required/><span>I agree to the <Link href="/terms">terms</Link> and <Link href="/privacy-policy">privacy notice</Link>. Submitting this form creates my SMA Hope account and sends me a secure password setup link.</span></label>}{publicApplication && <CaptchaNotice />}<button className="btn btn-primary" disabled={busy}>{busy ? 'Sending application…' : 'Apply to the clinician network'}</button></fieldset>{error && <p role="alert">{error}</p>}</form>;
+export function ClinicianForm({ onSaved, publicApplication = false }: {publicApplication?:boolean;onSaved:()=>void}) {
+ const [country,setCountry]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const guidance=registrationGuidance(country),international=country!==''&&country!=='NG';
+ async function submit(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();if(busy)return;setBusy(true);setError('');
+  const d=new FormData(e.currentTarget);
+  try{
+   const r=await fetch(publicApplication?'/api/clinician-applications':'/api/diagnostics',{method:'POST',headers:{'Content-Type':'application/json',...(publicApplication?await captchaHeaders('register'):{})},body:JSON.stringify({action:'apply',...Object.fromEntries(d),countryCode:country,defaultRemuneration:international?'donated':d.get('defaultRemuneration'),volunteerConsent:d.has('volunteerConsent'),consent:d.has('consent'),terms:d.has('terms')})});
+   const result=await r.json();if(!r.ok)throw new Error(result.error);onSaved();
+  }catch(e){setError(e instanceof Error?e.message:'Please try again.');}finally{setBusy(false);}
+ }
+ return <form className={styles.form} onSubmit={submit}><fieldset disabled={busy} className={styles.applicationFields}><legend className={styles.srOnly}>Clinician application</legend>
+ <DiagnosticSelectField name="countryCode" label="Country of clinical practice" defaultValue="" required placeholder="Select your country" options={COUNTRY_OPTIONS} onValueChange={setCountry} help="Choose where you are currently registered and practising. This determines the professional evidence we request." compact/>
+ {country&&<div key={country} className={styles.applicationDetails}>
+ <div className={styles.grid}>{publicApplication&&<label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254}/><small>Your password setup link is sent here.</small></label>}<label>Full professional name<input name="fullName" required minLength={2} maxLength={180}/></label>
+ <label>Medical regulator or licensing authority<input name="registrationAuthority" defaultValue={guidance.authority} required minLength={3} maxLength={180}/></label>
+ <label>{guidance.number}<input name="registrationNumber" required maxLength={80}/></label>
+ {country==='NG'?<StateField/>:<label>{guidance.region}<input name="state" required minLength={2} maxLength={120}/></label>}
+ <label>Specialty<input name="specialty" required maxLength={180}/></label><label>Hospital or practice<input name="workplace" required maxLength={240}/></label><label>Contact number including country code<input name="phone" type="tel" required minLength={7} maxLength={30}/></label>
+ <label>Licence expiry or renewal date<input name="licenceExpiry" type="date"/><small>If your regulator does not set an expiry date, leave this blank. We will still periodically recheck your registration.</small></label>
+ <label>Official register verification link<input name="verificationUrl" type="url" pattern="https://.*" maxLength={500} placeholder="https://"/><small>Optional if uploading evidence after sign-in. Use your regulator’s official register.</small></label></div>
+ <aside className={styles.alert}><strong>Proof of current practice</strong><p>{guidance.help}</p><p>You can upload your licence or current registration evidence privately in your clinician account after submitting. Provide an official verification link or upload evidence before your application can be approved.</p></aside>
+ {international?<label className={`${styles.check} editor-checkbox`}><input type="checkbox" name="volunteerConsent" required/><span>I am joining as an international volunteer and agree to donate my services. No consultation payment is available. My role and permitted patient locations must be verified before case access is granted.</span></label>:<ConsultationPreferenceField name="defaultRemuneration" label="Consultation preference" defaultValue="paid" disabled={busy} help="You may receive the agreed Nigerian consultation fee or donate your services. You can change this preference or choose separately before accepting a case."/>}
+ <label>Your availability and proposed role<textarea name="availability" required minLength={10} maxLength={1000}/></label>
+ <label className={`${styles.check} editor-checkbox`}><input name="consent" type="checkbox" required/><span>I agree to professional credential and identity verification, private case handling and a written consultation scope before accepting work. Applying does not grant access to patient records.</span></label>
+ {publicApplication&&<><label className={`${styles.check} editor-checkbox`}><input name="terms" type="checkbox" required/><span>I agree to the <Link href="/terms">terms</Link> and <Link href="/privacy-policy">privacy notice</Link>. Submitting creates my SMA Hope account and sends a secure password setup link.</span></label><CaptchaNotice/></>}
+ <button className="btn btn-primary" disabled={busy}>{busy?'Sending application…':'Apply to the clinician network'}</button></div>}
+ </fieldset>{error&&<p role="alert">{error}</p>}</form>;
 }

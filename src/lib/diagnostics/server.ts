@@ -1,3 +1,4 @@
+import { COUNTRY_CODES } from './countries';
 import 'server-only';
 import { randomUUID, createHash } from 'node:crypto';
 import type { PoolConnection } from 'mysql2/promise';
@@ -34,12 +35,12 @@ export async function audit(db: PoolConnection, actor: Actor, action: string, su
 export async function settings() { const [s] = await rows(`SELECT intake_open,consultation_fee_kobo,readiness_reference,updated_at FROM diagnostic_settings WHERE id=1`); if (!s)
     throw new DiagnosticError('Programme setup is incomplete.', 503); return s; }
 export async function clinician(userId: string) { return (await rows(`SELECT * FROM diagnostic_clinicians WHERE user_id=?`, [userId]))[0]; }
-export function isVerified(c: RowDataPacket | undefined) { return c?.status === 'approved' && c.verified_until && new Date(c.verified_until).getTime() >= Date.now(); }
+export function isVerified(c: RowDataPacket | undefined) { return c?.status === 'approved' && c.verified_until && new Date(c.verified_until).getTime() >= Date.now() && (!c.licence_expiry || new Date(c.licence_expiry).getTime()+86400000>Date.now()); }
 export async function caseAccess(actor: Actor, caseId: string, db?: PoolConnection) {
-    const query = `SELECT c.*,d.full_name clinician_name,d.user_id clinician_user_id,d.status clinician_status,d.verified_until FROM diagnostic_cases c LEFT JOIN diagnostic_clinicians d ON d.id=c.clinician_id WHERE c.id=?` + (db ? ' FOR UPDATE' : '');
+    const query = `SELECT c.*,d.full_name clinician_name,d.user_id clinician_user_id,d.status clinician_status,d.verified_until,d.country_code clinician_country,d.nigeria_assessment_approved,d.licence_expiry FROM diagnostic_cases c LEFT JOIN diagnostic_clinicians d ON d.id=c.clinician_id WHERE c.id=?` + (db ? ' FOR UPDATE' : '');
     const [list] = await (db || getPool().promise()).query<RowDataPacket[]>(query, [id(caseId)]);
     const c = list[0];
-    if (!c || (actor.role !== 'admin' && c.user_id !== actor.userId && !(c.clinician_user_id === actor.userId && c.clinician_status === 'approved' && c.verified_until && new Date(c.verified_until).getTime() >= Date.now() && c.sharing_consent && c.status !== 'withdrawn')))
+    if (!c || (actor.role !== 'admin' && c.user_id !== actor.userId && !(c.clinician_user_id === actor.userId && c.clinician_status === 'approved' && c.nigeria_assessment_approved && (!c.licence_expiry || new Date(c.licence_expiry).getTime()+86400000>=Date.now()) && c.verified_until && new Date(c.verified_until).getTime() >= Date.now() && c.sharing_consent && c.status !== 'withdrawn')))
         throw new DiagnosticError('Case not found.', 404);
     return c;
 }
@@ -53,14 +54,14 @@ export async function workspace(actor: Actor, caseId?: string) {
             void _;
             void __;
             void ___;
-            const [eligible] = actor.role === 'admin' ? await db.query<RowDataPacket[]>("SELECT id,full_name,default_remuneration FROM diagnostic_clinicians WHERE status='approved' AND verified_until>NOW() AND user_id<>? ORDER BY full_name", [c.user_id]) : [[]];
+            const [eligible] = actor.role === 'admin' ? await db.query<RowDataPacket[]>("SELECT id,full_name,default_remuneration,country_code FROM diagnostic_clinicians WHERE status='approved' AND nigeria_assessment_approved=1 AND verified_until>NOW() AND (licence_expiry IS NULL OR licence_expiry>=CURDATE()) AND user_id<>? ORDER BY full_name", [c.user_id]) : [[]];
             return { case: safe, files, clinicians: eligible, isAssignedClinician: actor.role === 'account' && c.clinician_user_id === actor.userId && c.user_id !== actor.userId };
         });
     const profile = await clinician(actor.userId);
     const verified = isVerified(profile);
     const cases = await rows(`SELECT id,reference,patient_name,state,status,created_at FROM diagnostic_cases WHERE user_id=? ORDER BY created_at DESC LIMIT 100`, [actor.userId]);
-    const assigned = verified ? await rows(`SELECT id,reference,patient_name,state,status,fee_kobo,accepted_at FROM diagnostic_cases WHERE clinician_id=? AND user_id<>? AND sharing_consent=1 AND status<>'withdrawn' ORDER BY created_at DESC LIMIT 100`, [profile.id, actor.userId]) : [];
-    return { cases, assigned, profile: profile ? { id: profile.id, status: profile.status, fullName: profile.full_name, defaultRemuneration: profile.default_remuneration } : null, settings: { intakeOpen: Boolean((await settings()).intake_open), uploadsAvailable: storageConfigured() } };
+    const assigned = verified && profile.nigeria_assessment_approved ? await rows(`SELECT id,reference,patient_name,state,status,fee_kobo,accepted_at FROM diagnostic_cases WHERE clinician_id=? AND user_id<>? AND sharing_consent=1 AND status<>'withdrawn' ORDER BY created_at DESC LIMIT 100`, [profile.id, actor.userId]) : [];
+    return { cases, assigned, profile: profile ? { id: profile.id, status: profile.status, fullName: profile.full_name, defaultRemuneration: profile.country_code==='NG'?profile.default_remuneration:'donated', countryCode: profile.country_code, registrationAuthority:profile.registration_authority, verificationUrl:profile.verification_url } : null, settings: { intakeOpen: Boolean((await settings()).intake_open), uploadsAvailable: storageConfigured() } };
 }
 export async function reportCase(actor: Actor, raw: unknown, notificationSource?: string) {
     const input = caseInput(raw);
@@ -80,12 +81,13 @@ export async function reportCase(actor: Actor, raw: unknown, notificationSource?
 }
 export async function applyClinician(actor: Actor, raw: unknown, notificationSource?: string) {
     const v = clinicianInput(raw);
+    if(!COUNTRY_CODES.includes(v.countryCode)) throw new DiagnosticError('Select a valid country of clinical practice.');
     return transaction(async (db) => {
         const [existing] = await db.query<RowDataPacket[]>(`SELECT id FROM diagnostic_clinicians WHERE user_id=?`, [actor.userId]);
         if (existing.length)
             throw new DiagnosticError('Your application is already on file.', 409);
         const cid = randomUUID();
-        await db.query(`INSERT INTO diagnostic_clinicians(id,user_id,full_name,registration_number,specialty,workplace,state,phone,availability,default_remuneration) VALUES(?,?,?,?,?,?,?,?,?,?)`, [cid, actor.userId, v.fullName, v.registrationNumber, v.specialty, v.workplace, v.state, v.phone, v.availability, v.defaultRemuneration]);
+        await db.query(`INSERT INTO diagnostic_clinicians(id,user_id,full_name,registration_number,specialty,workplace,state,phone,availability,default_remuneration,country_code,registration_authority,verification_url,licence_expiry,volunteer_consent,nigeria_assessment_approved,credential_required) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)`, [cid, actor.userId, v.fullName, v.registrationNumber, v.specialty, v.workplace, v.state, v.phone, v.availability, v.defaultRemuneration, v.countryCode, v.registrationAuthority, v.verificationUrl, v.licenceExpiry||null, v.volunteerConsent, v.countryCode==='NG']);
         await queueDiagnosticNotification(db,'clinician',notificationSource || cid);
         await audit(db, actor, 'clinician.applied', cid);
         return { id: cid };
@@ -100,8 +102,9 @@ export async function accountAction(actor: Actor, raw: unknown) {
     if (action === 'consultation_preference') {
         const preference = choice(v.remuneration, ['paid','donated'], 'consultation preference');
         return transaction(async db => {
-            const [profile] = await db.query<RowDataPacket[]>('SELECT id FROM diagnostic_clinicians WHERE user_id=?', [actor.userId]);
+            const [profile] = await db.query<RowDataPacket[]>('SELECT id,country_code FROM diagnostic_clinicians WHERE user_id=?', [actor.userId]);
             if (!profile[0]) throw new DiagnosticError('Submit your clinician application first.', 409);
+            if(profile[0].country_code!=='NG' && preference!=='donated') throw new DiagnosticError('International clinicians donate their services.',403);
             await db.query('UPDATE diagnostic_clinicians SET default_remuneration=? WHERE user_id=?', [preference,actor.userId]);
             await audit(db,actor,'clinician.consultation_preference_changed',profile[0].id,{remuneration:preference});
             return {ok:true};
@@ -125,8 +128,9 @@ export async function accountAction(actor: Actor, raw: unknown) {
             if (c.status !== 'assigned' || c.accepted_at || v.acceptScope !== true)
                 throw new DiagnosticError('Please accept the consultation fee and scope.', 409);
             const remuneration = choice(v.remuneration ?? c.remuneration, ['paid','donated'], 'consultation choice');
+            if(c.clinician_country!=='NG'&&remuneration!=='donated') throw new DiagnosticError('International clinicians donate their services.',403);
             const offeredFee = Number(c.offered_fee_kobo ?? c.fee_kobo);
-            if (!Number.isSafeInteger(offeredFee) || offeredFee <= 0) throw new DiagnosticError('The offered consultation fee is missing. Ask the foundation to review this assignment.',409);
+            if (!Number.isSafeInteger(offeredFee) || (c.clinician_country==='NG' ? offeredFee <= 0 : offeredFee !== 0)) throw new DiagnosticError('The offered consultation fee is missing. Ask the foundation to review this assignment.',409);
             const agreedFee = remuneration === 'donated' ? 0 : offeredFee;
             await db.query(`UPDATE diagnostic_cases SET status='assessment',accepted_at=NOW(3),remuneration=?,fee_kobo=?,version=version+1,updated_at=NOW(3) WHERE id=?`, [remuneration,agreedFee,c.id]);
             await audit(db, actor, 'consultation.accepted', c.id, { feeKobo: agreedFee, offeredFeeKobo:offeredFee, remuneration });
@@ -157,7 +161,7 @@ export async function adminWorkspace(actor: Actor, caseId?: string, page = 1) {
     return transaction(async (db) => {
         const query = async (sql: string, args: unknown[] = []) => (await db.query<RowDataPacket[]>(sql, args))[0];
         const cases = await query(`SELECT c.id,c.reference,c.patient_name,c.state,c.status,c.remuneration,c.accepted_at,c.created_at,d.full_name clinician_name FROM diagnostic_cases c LEFT JOIN diagnostic_clinicians d ON d.id=c.clinician_id ORDER BY c.created_at DESC LIMIT 30 OFFSET ?`, [offset]);
-        const clinicians = await query(`SELECT id,full_name,registration_number,specialty,workplace,state,phone,availability,default_remuneration,status,verified_until,verification_reference FROM diagnostic_clinicians ORDER BY created_at DESC LIMIT 100`);
+        const clinicians = await query(`SELECT id,full_name,registration_number,specialty,workplace,state,phone,availability,default_remuneration,status,verified_until,verification_reference,country_code,registration_authority,verification_url,licence_expiry,nigeria_assessment_approved,credential_required FROM diagnostic_clinicians ORDER BY created_at DESC LIMIT 100`);
         const [notificationStats] = await query(`SELECT SUM(status='pending') pending,SUM(status='sent') sent FROM diagnostic_notifications`);
         const publicReports = await query(`SELECT p.id,p.email_confirmed_at,i.email FROM diagnostic_public_reports p JOIN account_identity i ON i.id=p.user_id WHERE p.case_id IS NULL ORDER BY p.created_at DESC LIMIT 100`);
         const publicApplications = await query(`SELECT p.id,p.profile_json,p.created_at,i.email FROM diagnostic_public_applications p JOIN account_identity i ON i.id=p.user_id WHERE p.claimed_at IS NULL ORDER BY p.created_at DESC LIMIT 100`);
@@ -192,11 +196,15 @@ export async function adminAction(actor: Actor, raw: unknown) {
             const until = status === 'approved' ? text(v.verifiedUntil, 'verification expiry', 10) : null;
             if (until && (!/^20\d{2}-\d{2}-\d{2}$/.test(until) || !Number.isFinite(Date.parse(until)) || new Date(until).getTime() <= Date.now() || new Date(until).getTime() > Date.now() + 367 * 86400000))
                 throw new DiagnosticError('Set a valid future verification review date within one year.');
-            const [c] = await db.query<RowDataPacket[]>(`SELECT id FROM diagnostic_clinicians WHERE id=?`, [cid]);
+            const [c] = await db.query<RowDataPacket[]>(`SELECT * FROM diagnostic_clinicians WHERE id=?`, [cid]);
             if (!c.length)
                 throw new DiagnosticError('Application not found.', 404);
-            await db.query(`UPDATE diagnostic_clinicians SET status=?,verification_reference=?,verified_until=?,verified_by=? WHERE id=?`, [status, ref, until, actor.userId, cid]);
-            await audit(db, actor, 'clinician.' + status, cid, { reference: ref, verifiedUntil: until });
+            const [evidence]=await db.query<RowDataPacket[]>('SELECT id FROM diagnostic_clinician_credentials WHERE clinician_id=?',[cid]);
+            if(status==='approved'&&c[0].credential_required&&!c[0].verification_url&&!evidence.length)throw new DiagnosticError('The clinician must provide current practice evidence before approval.');
+            if(status==='approved'&&c[0].licence_expiry&&(!until||new Date(until).getTime()>new Date(c[0].licence_expiry).getTime()))throw new DiagnosticError('Verification cannot extend beyond the licence expiry.');
+            const nigeriaApproved=status==='approved'&&(c[0].country_code==='NG'||v.nigeriaAssessmentApproved===true);
+            await db.query(`UPDATE diagnostic_clinicians SET status=?,verification_reference=?,verified_until=?,verified_by=?,nigeria_assessment_approved=? WHERE id=?`, [status, ref, until, actor.userId,nigeriaApproved,cid]);
+            await audit(db, actor, 'clinician.' + status, cid, { reference: ref, verifiedUntil: until, nigeriaAssessmentApproved:nigeriaApproved,countryCode:c[0].country_code });
             return { ok: true };
         }
         if (action === 'approve_expense' || action === 'record_payment') {
@@ -234,7 +242,7 @@ export async function adminAction(actor: Actor, raw: unknown) {
                 throw new DiagnosticError('Review the withdrawn case before creating costs.', 409);
             const kind = choice(v.kind, ['consultation', 'laboratory', 'transport', 'other'], 'expense type'), amount = moneyKobo(v.amountNaira), description = text(v.description, 'description', 500, 10), evidence = text(v.evidenceReference, 'evidence reference', 500, 10), allocation = text(v.donorAllocation, 'funding allocation', 180, 3);
             if (kind === 'consultation') {
-                if (c.remuneration === 'donated') throw new DiagnosticError('This clinician donated the consultation. No consultation payment is due.',409);
+                if (c.clinician_country!=='NG'||c.remuneration === 'donated') throw new DiagnosticError('This clinician donated the consultation. No consultation payment is due.',409);
                 if (c.status !== 'completed' || !c.completed_at || amount !== Number(c.fee_kobo))
                     throw new DiagnosticError('Consultation payment must match the agreed fee and completed work.', 409);
                 const [f] = await db.query<RowDataPacket[]>(`SELECT id FROM diagnostic_finance WHERE case_id=? AND kind='consultation'`, [c.id]);
@@ -254,13 +262,13 @@ export async function adminAction(actor: Actor, raw: unknown) {
                 throw new DiagnosticError('This case already has an assignment. Reassignment needs a separate case review.', 409);
             const cid = id(v.clinicianId);
             const [d] = await db.query<RowDataPacket[]>(`SELECT * FROM diagnostic_clinicians WHERE id=?`, [cid]);
-            if (!isVerified(d[0]) || d[0].user_id === c.user_id)
+            if (!isVerified(d[0]) || !d[0].nigeria_assessment_approved || d[0].user_id === c.user_id)
                 throw new DiagnosticError('Choose a verified, independent clinician.');
             const [s] = await db.query<RowDataPacket[]>(`SELECT consultation_fee_kobo FROM diagnostic_settings WHERE id=1`);
             if (!s[0]?.consultation_fee_kobo)
                 throw new DiagnosticError('Set the programme consultation fee first.', 409);
-            const remuneration = d[0].default_remuneration === 'donated' ? 'donated' : 'paid';
-            const offeredFee = Number(s[0].consultation_fee_kobo), agreedFee = remuneration === 'donated' ? 0 : offeredFee;
+            const remuneration = d[0].country_code!=='NG'||d[0].default_remuneration === 'donated' ? 'donated' : 'paid';
+            const offeredFee = d[0].country_code==='NG'?Number(s[0].consultation_fee_kobo):0, agreedFee = remuneration === 'donated' ? 0 : offeredFee;
             await db.query(`UPDATE diagnostic_cases SET clinician_id=?,fee_kobo=?,offered_fee_kobo=?,remuneration=?,fee_scope=?,status='assigned',version=version+1,updated_at=NOW(3) WHERE id=?`, [cid,agreedFee,offeredFee,remuneration,CONSULTATION_SCOPE,c.id]);
             await audit(db, actor, 'case.assigned', c.id, { clinicianId: cid, feeKobo: agreedFee, offeredFeeKobo:offeredFee, remuneration, scope: CONSULTATION_SCOPE });
             return { ok: true };

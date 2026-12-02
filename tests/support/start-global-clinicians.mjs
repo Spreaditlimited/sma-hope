@@ -1,0 +1,21 @@
+import {randomBytes} from 'node:crypto';
+import fs from 'node:fs';
+import {execFileSync,spawn} from 'node:child_process';
+import net from 'node:net';
+const password=randomBytes(24).toString('hex');
+const socket='/private/tmp/sma-global-mysql/mysql.sock';
+fs.mkdirSync('/private/tmp/sma-global-mysql/data',{recursive:true});
+if(!fs.existsSync('/private/tmp/sma-global-mysql/data/mysql'))execFileSync('/opt/homebrew/bin/mysqld',['--no-defaults','--initialize-insecure','--datadir=/private/tmp/sma-global-mysql/data'],{stdio:'pipe'});
+const mysql=spawn('/opt/homebrew/bin/mysqld',['--no-defaults','--datadir=/private/tmp/sma-global-mysql/data','--socket='+socket,'--port=33327','--bind-address=127.0.0.1','--mysqlx=OFF','--log-error=/private/tmp/sma-global-mysql/error.log'],{stdio:'ignore'});
+for(let n=0;n<100;n++){try{execFileSync('/opt/homebrew/bin/mysql',['--socket='+socket,'-uroot','-e','SELECT 1'],{stdio:'pipe'});break;}catch{await new Promise(r=>setTimeout(r,200));}}
+const args=['--socket='+socket,'-uroot'];
+execFileSync('/opt/homebrew/bin/mysql',args,{input:`CREATE DATABASE IF NOT EXISTS smahope_test; CREATE USER IF NOT EXISTS 'smahope_test'@'localhost' IDENTIFIED BY '${password}'; ALTER USER 'smahope_test'@'localhost' IDENTIFIED BY '${password}'; GRANT ALL ON smahope_test.* TO 'smahope_test'@'localhost';`});
+const tables=execFileSync('/opt/homebrew/bin/mysql',[...args,'-N','-e',"SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='smahope_test'"],{encoding:'utf8'}).trim();
+if(tables==='0')for(const file of fs.readdirSync('database').filter(f=>f.endsWith('.sql')).sort())execFileSync('/opt/homebrew/bin/mysql',[...args,'smahope_test'],{input:fs.readFileSync('database/'+file),stdio:['pipe','pipe','pipe']});
+const env={...process.env,SMAHOPE_TEST_DATABASE_URL:`mysql://smahope_test:${password}@127.0.0.1:33327/smahope_test`,SMAHOPE_AUTH_URL:'http://localhost:3049',NEXT_PUBLIC_SITE_URL:'http://localhost:3049',SMAHOPE_AUTH_SECRET:randomBytes(32).toString('hex'),SMAHOPE_ADMIN_AUTH_SECRET:randomBytes(32).toString('hex'),SMAHOPE_CAPTCHA_SITE_KEY:'synthetic',SMAHOPE_CAPTCHA_SECRET_KEY:'synthetic',SMTP_HOST:'127.0.0.1',SMTP_PORT:'3326',HELP_EMAIL_ADDRESS:'help@example.test',HELP_EMAIL_PASSWORD:'synthetic',PARTNERSHIPS_EMAIL_ADDRESS:'partnerships@example.test',PARTNERSHIPS_EMAIL_PASSWORD:'synthetic',SMAHOPE_DIAGNOSTIC_GOOGLE_AUDIENCE:'//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/test/providers/test',SMAHOPE_DIAGNOSTIC_GOOGLE_SERVICE_ACCOUNT:'test@test-project.iam.gserviceaccount.com',SMAHOPE_DIAGNOSTIC_DRIVE_FOLDER_ID:'isolated-folder',VERCEL_OIDC_TOKEN:'a.b.c',NODE_OPTIONS:'--import='+process.cwd()+'/tests/support/local-diagnostic-services.mjs'};
+fs.writeFileSync('/private/tmp/sma-lms-test.env',Object.entries(env).filter(([k])=>k.startsWith('SMAHOPE_')).map(([k,v])=>`${k}=${v}`).join('\n'),{mode:0o600});
+const mails=[];fs.writeFileSync('/private/tmp/sma-clinician-test-mail.json','[]');
+const server=net.createServer(socket=>{socket.write('220 synthetic SMTP\r\n');let buf='',data=false,message='';socket.on('data',chunk=>{buf+=chunk;for(;;){const i=buf.indexOf('\r\n');if(i<0)break;const line=buf.slice(0,i);buf=buf.slice(i+2);if(data){if(line==='.') {data=false;mails.push(message);message='';fs.writeFileSync('/private/tmp/sma-clinician-test-mail.json',JSON.stringify(mails));socket.write(fs.existsSync('/private/tmp/sma-clinician-mail-fail')?'451 synthetic failure\r\n':'250 accepted\r\n');}else message+=line+'\r\n';}else if(/^EHLO|^HELO/.test(line))socket.write('250-localhost\r\n250 AUTH PLAIN LOGIN\r\n');else if(/^AUTH/.test(line))socket.write('235 authenticated\r\n');else if(/^DATA/.test(line)){data=true;socket.write('354 continue\r\n');}else if(/^QUIT/.test(line))socket.end('221 bye\r\n');else socket.write('250 OK\r\n');}});});
+server.listen(3326,'127.0.0.1');
+const child=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--webpack','--port','3049'],{env,stdio:'inherit'});
+process.on('SIGTERM',()=>{child.kill();mysql.kill();server.close();});process.on('SIGINT',()=>{child.kill();mysql.kill();server.close();});child.on('exit',()=>{mysql.kill();server.close();});
