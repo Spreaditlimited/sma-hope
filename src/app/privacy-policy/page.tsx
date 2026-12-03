@@ -101,6 +101,7 @@ export default function PrivacyPolicyPage() {
                 <li>
                   Book or resource purchase details, where available through our checkout flow.
                 </li>
+                <li>For paid Nigerian clinician consultations, bank name, account number and the account name returned by Paystack. We use these to validate the payout destination and process approved consultation payments. Full bank numbers are encrypted in our database; account views show the last four digits. Bank setup and changes require a one-time code sent to the clinician’s existing account email. Paystack receives the bank information needed to validate the account and make the transfer. Financial records are accessible only to authorised people managing the payment.</li>
                 <li>Any other information you choose to submit in forms or correspondence.</li>
                 <li>If you choose Google sign-in, Google shares your name, verified email address and basic profile with SMA Hope to create or access your account. We do not request Gmail, Google Drive or other Google account content. Google sign-in does not subscribe you to course reminders or fundraising emails. A short-lived, protected first-party cookie can finish a new learning registration; advertising measurement still requires your separate optional cookie permission.</li>
               </ul>

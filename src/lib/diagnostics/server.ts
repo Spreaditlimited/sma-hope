@@ -1,3 +1,6 @@
+import {paystackMode} from '@/lib/clinician-payments/paystack';
+import {correspondence} from './correspondence';
+import {familyText} from './correspondence-domain';
 import { COUNTRY_CODES } from './countries';
 import 'server-only';
 import { randomUUID, createHash } from 'node:crypto';
@@ -49,19 +52,25 @@ export async function workspace(actor: Actor, caseId?: string) {
         return transaction(async (db) => {
             const c = await caseAccess(actor, caseId, db);
             await audit(db, actor, 'case.viewed', c.id);
-            const [files] = await db.query<RowDataPacket[]>(`SELECT id,name,mime,size_bytes,status,created_at FROM diagnostic_attachments WHERE case_id=? AND status<>'deleted' ORDER BY created_at`, [c.id]);
+            const [files] = await db.query<RowDataPacket[]>(`SELECT id,name,mime,size_bytes,status,created_at,uploaded_by FROM diagnostic_attachments WHERE case_id=? AND status<>'deleted' ORDER BY created_at`, [c.id]);
             const { clinician_user_id: _, clinician_status: __, verified_until: ___, ...safe } = c;
             void _;
             void __;
             void ___;
             const [eligible] = actor.role === 'admin' ? await db.query<RowDataPacket[]>("SELECT id,full_name,default_remuneration,country_code FROM diagnostic_clinicians WHERE status='approved' AND nigeria_assessment_approved=1 AND verified_until>NOW() AND (licence_expiry IS NULL OR licence_expiry>=CURDATE()) AND user_id<>? ORDER BY full_name", [c.user_id]) : [[]];
-            return { case: safe, files, clinicians: eligible, isAssignedClinician: actor.role === 'account' && c.clinician_user_id === actor.userId && c.user_id !== actor.userId };
+            const doctor = actor.role === 'account' && c.clinician_user_id === actor.userId && c.user_id !== actor.userId;
+            const family = actor.role !== 'admin' && !doctor;
+            // Use an explicit allowlist: family responses never contain clinician IDs, names, payment or internal clinical notes.
+            const patientView = {id:c.id,reference:c.reference,patient_name:c.patient_name,age_months:c.age_months,state:c.state,lga:c.lga,phone:c.phone,relationship:c.relationship,concerns:c.concerns,history:c.history,status:c.status,version:c.version,has_clinician:Boolean(c.clinician_id),family_message:familyText(c.family_message,c.clinician_name),outcome:c.outcome};
+            return { case: family ? patientView : safe, files:files.map(({uploaded_by,...f})=>({...f,name:family?familyText(f.name,c.clinician_name):f.name,responseEligible:uploaded_by===actor.userId})), clinicians: eligible, isAssignedClinician: doctor, requests:await correspondence(db,actor,c) };
         });
     const profile = await clinician(actor.userId);
     const verified = isVerified(profile);
-    const cases = await rows(`SELECT id,reference,patient_name,state,status,created_at FROM diagnostic_cases WHERE user_id=? ORDER BY created_at DESC LIMIT 100`, [actor.userId]);
-    const assigned = verified && profile.nigeria_assessment_approved ? await rows(`SELECT id,reference,patient_name,state,status,fee_kobo,accepted_at FROM diagnostic_cases WHERE clinician_id=? AND user_id<>? AND sharing_consent=1 AND status<>'withdrawn' ORDER BY created_at DESC LIMIT 100`, [profile.id, actor.userId]) : [];
-    return { cases, assigned, profile: profile ? { id: profile.id, status: profile.status, fullName: profile.full_name, defaultRemuneration: profile.country_code==='NG'?profile.default_remuneration:'donated', countryCode: profile.country_code, registrationAuthority:profile.registration_authority, verificationUrl:profile.verification_url } : null, settings: { intakeOpen: Boolean((await settings()).intake_open), uploadsAvailable: storageConfigured() } };
+    const cases = await rows(`SELECT id,reference,patient_name,state,status,created_at,(SELECT COUNT(*) FROM diagnostic_requests r WHERE r.case_id=diagnostic_cases.id AND r.status='open') awaiting_information FROM diagnostic_cases WHERE user_id=? ORDER BY created_at DESC LIMIT 100`, [actor.userId]);
+    const assigned = verified && profile.nigeria_assessment_approved ? await rows(`SELECT id,reference,patient_name,state,status,fee_kobo,accepted_at,(SELECT COUNT(*) FROM diagnostic_requests r WHERE r.case_id=diagnostic_cases.id AND r.status='open') awaiting_information,(SELECT COUNT(*) FROM diagnostic_requests r WHERE r.case_id=diagnostic_cases.id AND r.status='responded') responses_to_review FROM diagnostic_cases WHERE clinician_id=? AND user_id<>? AND sharing_consent=1 AND status<>'withdrawn' ORDER BY created_at DESC LIMIT 100`, [profile.id, actor.userId]) : [];
+    const [paidCase]=profile?.country_code==='NG'&&profile.default_remuneration!=='paid'?await rows("SELECT c.id FROM diagnostic_cases c WHERE c.clinician_id=? AND c.remuneration='paid' AND c.fee_kobo>0 AND c.accepted_at IS NOT NULL AND c.status<>'withdrawn' AND NOT EXISTS(SELECT 1 FROM diagnostic_finance f WHERE f.case_id=c.id AND f.kind='consultation' AND f.status='paid') LIMIT 1",[profile.id]):[];
+    const payoutEligible=profile?.country_code==='NG'&&(profile.default_remuneration==='paid'||Boolean(paidCase));
+    return { cases, assigned, profile: profile ? { id: profile.id, payoutEligible, status: profile.status, fullName: profile.full_name, defaultRemuneration: profile.country_code==='NG'?profile.default_remuneration:'donated', countryCode: profile.country_code, registrationAuthority:profile.registration_authority, verificationUrl:profile.verification_url } : null, settings: { intakeOpen: Boolean((await settings()).intake_open), uploadsAvailable: storageConfigured() } };
 }
 export async function reportCase(actor: Actor, raw: unknown, notificationSource?: string) {
     const input = caseInput(raw);
@@ -140,8 +149,10 @@ export async function accountAction(actor: Actor, raw: unknown) {
         if (action !== 'clinical_update' || !c.accepted_at)
             throw new DiagnosticError('Accept the assigned consultation before recording clinical work.', 409);
         const status = choice(v.status, ['testing_recommended', 'completed'], 'next stage');
+        if(status==='completed') { const [pending]=await db.query<RowDataPacket[]>("SELECT id FROM diagnostic_requests WHERE case_id=? AND status IN ('open','responded') LIMIT 1",[c.id]); if(pending.length)throw new DiagnosticError('Resolve or cancel outstanding information requests before completing this consultation.',409); }
         assertTransition(c.status, status, 'clinician');
         const summary = text(v.summary, 'clinical summary', 6000, 40), message = text(v.familyMessage, 'explanation for the family', 4000, 30);
+        if(familyText(message,c.clinician_name)!==message)throw new DiagnosticError('Please remove your name from the family explanation. This is sent on behalf of SMA Hope.');
         const outcome = status === 'completed' ? choice(v.outcome, OUTCOMES, 'clinical outcome') : null;
         if (outcome === 'sma_confirmed') {
             const [reports] = await db.query<RowDataPacket[]>(`SELECT id FROM diagnostic_attachments WHERE case_id=? AND status='ready' AND mime='application/pdf'`, [c.id]);
@@ -161,18 +172,18 @@ export async function adminWorkspace(actor: Actor, caseId?: string, page = 1) {
     const offset = (integer(page, 'page', 100000, 1) - 1) * 30;
     return transaction(async (db) => {
         const query = async (sql: string, args: unknown[] = []) => (await db.query<RowDataPacket[]>(sql, args))[0];
-        const cases = await query(`SELECT c.id,c.reference,c.patient_name,c.state,c.status,c.remuneration,c.accepted_at,c.created_at,d.full_name clinician_name FROM diagnostic_cases c LEFT JOIN diagnostic_clinicians d ON d.id=c.clinician_id ORDER BY c.created_at DESC LIMIT 30 OFFSET ?`, [offset]);
-        const clinicians = await query(`SELECT id,full_name,registration_number,specialty,workplace,state,phone,availability,default_remuneration,status,verified_until,verification_reference,country_code,registration_authority,verification_url,licence_expiry,nigeria_assessment_approved,credential_required FROM diagnostic_clinicians ORDER BY created_at DESC LIMIT 100`);
+        const cases = await query(`SELECT c.id,c.reference,c.patient_name,c.state,c.status,c.remuneration,c.accepted_at,c.created_at,d.full_name clinician_name,(SELECT COUNT(*) FROM diagnostic_requests r WHERE r.case_id=c.id AND r.status='open') awaiting_information,(SELECT COUNT(*) FROM diagnostic_requests r WHERE r.case_id=c.id AND r.status='responded') responses_to_review FROM diagnostic_cases c LEFT JOIN diagnostic_clinicians d ON d.id=c.clinician_id ORDER BY c.created_at DESC LIMIT 30 OFFSET ?`, [offset]);
+        const clinicians = await query(`SELECT id,full_name,registration_number,specialty,workplace,state,phone,availability,default_remuneration,status,verified_until,verification_reference,country_code,registration_authority,verification_url,licence_expiry,nigeria_assessment_approved,credential_required,mdcn_checked_at FROM diagnostic_clinicians ORDER BY created_at DESC LIMIT 100`);
         const [notificationStats] = await query(`SELECT SUM(status='pending') pending,SUM(status='sent') sent FROM diagnostic_notifications`);
         const publicReports = await query(`SELECT p.id,p.email_confirmed_at,i.email FROM diagnostic_public_reports p JOIN account_identity i ON i.id=p.user_id WHERE p.case_id IS NULL ORDER BY p.created_at DESC LIMIT 100`);
         const publicApplications = await query(`SELECT p.id,p.profile_json,p.created_at,i.email FROM diagnostic_public_applications p JOIN account_identity i ON i.id=p.user_id WHERE p.claimed_at IS NULL ORDER BY p.created_at DESC LIMIT 100`);
-        const finance = await query(`SELECT f.*,c.reference FROM diagnostic_finance f JOIN diagnostic_cases c ON c.id=f.case_id ORDER BY f.created_at DESC LIMIT 100`);
+        const finance = await query(`SELECT f.*,c.reference,b.bank_name,b.account_name,b.last_four,b.verified_at bank_verified_at,p.id payout_id,p.status payout_status,p.reference payout_reference,p.last_error payout_error FROM diagnostic_finance f JOIN diagnostic_cases c ON c.id=f.case_id LEFT JOIN diagnostic_bank_profiles b ON b.clinician_id=c.clinician_id LEFT JOIN diagnostic_payouts p ON p.finance_id=f.id ORDER BY f.created_at DESC LIMIT 100`);
         const history = await query(`SELECT id,actor_id,actor_role,action,subject_id,details_json,event_hash,previous_hash,created_at FROM diagnostic_audit ORDER BY id DESC LIMIT 100`);
         const [counts] = await query(`SELECT COUNT(*) total,SUM(status='completed') completed,SUM(outcome='sma_confirmed') confirmed FROM diagnostic_cases`);
         const [totals] = await query(`SELECT COALESCE(SUM(IF(status='paid',amount_kobo,0)),0) paid_kobo,COALESCE(SUM(IF(status='approved',amount_kobo,0)),0) committed_kobo FROM diagnostic_finance`);
         const [s] = await query(`SELECT * FROM diagnostic_settings WHERE id=1`);
         await audit(db, actor, 'programme.workspace_viewed', 'programme', { page });
-        return { cases, clinicians, notificationStats, publicReports, publicApplications: publicApplications.map(p => ({id:p.id,email:p.email,...JSON.parse(p.profile_json)})), finance, history, counts, totals, settings: { ...s, storageConfigured: storageConfigured() }, page };
+        return { paystackMode:paystackMode(), cases, clinicians, notificationStats, publicReports, publicApplications: publicApplications.map(p => ({id:p.id,email:p.email,...JSON.parse(p.profile_json)})), finance, history, counts, totals, settings: { ...s, storageConfigured: storageConfigured() }, page };
     });
 }
 export async function adminAction(actor: Actor, raw: unknown) {
@@ -188,8 +199,10 @@ export async function adminAction(actor: Actor, raw: unknown) {
         if (action === 'settings') {
             const fee = moneyKobo(v.feeNaira);
             const ref = text(v.readinessReference ?? '', 'readiness reference', 500, v.intakeOpen === true ? 20 : 0);
+            const reminderDays=integer(Number(v.reminderDays ?? 7),'reminder interval',30,0), reminderLimit=integer(Number(v.reminderLimit ?? 2),'reminder limit',5,0);
+            await db.query('UPDATE diagnostic_settings SET request_reminder_days=?,request_reminder_limit=? WHERE id=1',[reminderDays,reminderLimit]);
             await db.query(`UPDATE diagnostic_settings SET consultation_fee_kobo=?,intake_open=?,readiness_reference=?,updated_at=NOW(3) WHERE id=1`, [fee, v.intakeOpen === true, ref]);
-            await audit(db, actor, 'settings.changed', 'programme', { feeKobo: fee, intakeOpen: v.intakeOpen === true, readinessReference: ref });
+            await audit(db, actor, 'settings.changed', 'programme', { reminderDays, reminderLimit, feeKobo: fee, intakeOpen: v.intakeOpen === true, readinessReference: ref });
             return { ok: true };
         }
         if (action === 'verify_clinician') {
@@ -204,10 +217,12 @@ export async function adminAction(actor: Actor, raw: unknown) {
             if(status==='approved'&&c[0].credential_required&&!c[0].verification_url&&!evidence.length)throw new DiagnosticError('The clinician must provide current practice evidence before approval.');
             if(status==='approved'&&c[0].licence_expiry&&(!until||new Date(until).getTime()>new Date(c[0].licence_expiry).getTime()))throw new DiagnosticError('Verification cannot extend beyond the licence expiry.');
             const nigeriaApproved=status==='approved'&&(c[0].country_code==='NG'||v.nigeriaAssessmentApproved===true);
+            if(status==='approved'&&c[0].country_code==='NG'&&v.mdcnConfirmed!==true)throw new DiagnosticError('Confirm the MDCN registration and current practising status check before approving this Nigerian clinician.');
+            if(status==='approved'&&c[0].country_code==='NG')await db.query('UPDATE diagnostic_clinicians SET mdcn_checked_at=NOW(3) WHERE id=?',[cid]);
             await db.query(`UPDATE diagnostic_clinicians SET status=?,verification_reference=?,verified_until=?,verified_by=?,nigeria_assessment_approved=? WHERE id=?`, [status, ref, until, actor.userId,nigeriaApproved,cid]);
             if(c[0].status!==status||Boolean(c[0].nigeria_assessment_approved)!==Boolean(nigeriaApproved))
                 await queueClinicianEmail(db,'doctor_decision',cid,c[0].user_id,{status,nigeriaAssessmentApproved:nigeriaApproved,international:c[0].country_code!=='NG'},randomUUID());
-            await audit(db, actor, 'clinician.' + status, cid, { reference: ref, verifiedUntil: until, nigeriaAssessmentApproved:nigeriaApproved,countryCode:c[0].country_code });
+            await audit(db, actor, 'clinician.' + status, cid, { reference: ref, verifiedUntil: until, nigeriaAssessmentApproved:nigeriaApproved,countryCode:c[0].country_code,mdcnConfirmed:c[0].country_code==='NG'&&v.mdcnConfirmed===true });
             return { ok: true };
         }
         if (action === 'approve_expense' || action === 'record_payment') {
@@ -224,6 +239,8 @@ export async function adminAction(actor: Actor, raw: unknown) {
             else {
                 if (f.status !== 'approved')
                     throw new DiagnosticError('Only an independently approved expense can be recorded as paid.', 409);
+                const [transfers]=await db.query<RowDataPacket[]>('SELECT id FROM diagnostic_payouts WHERE finance_id=?',[fid]);
+                if(transfers.length)throw new DiagnosticError('A Paystack payout already exists. Reconcile that transfer instead of recording a separate payment.',409);
                 const reference = text(v.paymentReference, 'external payment reference', 180, 5);
                 await db.query(`UPDATE diagnostic_finance SET status='paid',paid_reference=?,paid_by=? WHERE id=?`, [reference, actor.userId, fid]);
             }

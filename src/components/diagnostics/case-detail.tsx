@@ -1,6 +1,7 @@
 'use client';
+import {CaseCorrespondence,type CaseRequest} from './correspondence';
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, useRef, type FormEvent } from 'react';
 import { ConsultationPreferenceField } from './consultation-preference';
 import { formatNaira, STATUS_LABELS } from '@/lib/diagnostics/domain';
 import styles from './diagnostics.module.css';
@@ -23,6 +24,7 @@ type PatientCase = {
     remuneration: string;
     clinician_country:string;
     clinician_name: string | null;
+    has_clinician?:boolean;
     accepted_at: string | null;
     family_message: string | null;
     clinical_summary: string | null;
@@ -35,14 +37,16 @@ type Attachment = {
     status: string;
     size_bytes: number;
 };
-export function CaseDetail({ caseId, admin = false }: {
+export function CaseDetail({ caseId, requestId, admin = false }: {
     caseId: string;
+    requestId?:string;
     admin?: boolean;
 }) {
     const endpoint = admin ? '/api/admin/diagnostics' : '/api/diagnostics';
     const [data, setData] = useState<{
         case: PatientCase;
         files: Attachment[];
+        requests: CaseRequest[];
         isAssignedClinician: boolean;
         clinicians?: {
             id: string;
@@ -57,6 +61,8 @@ export function CaseDetail({ caseId, admin = false }: {
         setError('');
     } }).catch(e => { if (!abort.signal.aborted)
         setError(e.message); }); return () => abort.abort(); }, [caseId, endpoint, reload]);
+    const openedRequest=useRef<string|null>(null);
+    useEffect(()=>{if(data?.case.id===caseId&&requestId&&openedRequest.current!==requestId){const element=document.getElementById('request-'+requestId);if(element){element.scrollIntoView({block:'start'});openedRequest.current=requestId;}}},[data,caseId,requestId]);
     async function action(values: Record<string, unknown>) { if (busy || !data)
         return; setBusy(true); setError(''); setNotice(''); try {
         const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ caseId, version: data.case.version, ...values }) });
@@ -98,11 +104,11 @@ export function CaseDetail({ caseId, admin = false }: {
     } }
     async function upload(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (busy)
-            return;
-        const form = event.currentTarget, file = new FormData(form).get('file');
-        if (!(file instanceof File) || !file.size)
-            return;
+        const form=event.currentTarget, file=new FormData(form).get('file');
+        if(file instanceof File && file.size && await uploadFile(file)) form.reset();
+    }
+    async function uploadFile(file:File):Promise<string|null> {
+        if(busy)return null;
         setBusy(true);
         setError('');
         setNotice('');
@@ -119,13 +125,14 @@ export function CaseDetail({ caseId, admin = false }: {
                 if (!response.ok)
                     throw new Error(result.error);
             }
-            form.reset();
             setNotice('Uploaded privately. A safety review is required before it is made available to the assigned clinician.');
             setReload(x => x + 1);
+            return init.id;
         }
         catch (e) {
             setError(e instanceof Error ? e.message : 'Upload failed.');
             setNotice('');
+            return null;
         }
         finally {
             setBusy(false);
@@ -136,10 +143,12 @@ export function CaseDetail({ caseId, admin = false }: {
     const c = data.case, doctor = data.isAssignedClinician, closed = ['completed', 'withdrawn'].includes(c.status);
     return <div className={styles.page}><Link className="text-link" href={admin ? '/admin/diagnostics' : doctor ? '/account/clinician' : '/account/diagnostics'}>← Back to workspace</Link>{error && <p className={styles.alert} role="alert">{error}</p>}{notice && <p role="status" className={styles.alert}>{notice}</p>}
  <section className={styles.panel}><span className={styles.badge}>{STATUS_LABELS[c.status]}</span><p className={styles.meta}>{c.reference}</p><h2>{c.patient_name}</h2><p>{c.age_months} months old · {c.lga}, {c.state}</p><h3>Reported concerns</h3><p className={styles.answer}>{c.concerns}</p>{c.history && <><h3>Previous assessment</h3><p className={styles.answer}>{c.history}</p></>}{(admin || doctor) && <p>Patient contact: {c.phone}</p>}</section>
- {c.clinician_name && <section className={styles.panel}><h2>Your consultation</h2><p>Assigned clinician: <strong>{c.clinician_name}</strong></p>{c.remuneration === 'donated' ? <p><strong>{c.accepted_at ? 'Consultation donated' : 'Donation preference selected'}</strong> · No consultation fee is payable{c.accepted_at ? '.' : ' if the clinician accepts this as a donated consultation.'}</p> : <p>{c.accepted_at ? 'Agreed consultation fee' : 'Offered consultation fee'}: <strong>{formatNaira(c.fee_kobo === null ? null : Number(c.fee_kobo))}</strong>. The foundation pays this fee. It is not a bill for the family.</p>}<p>{c.fee_scope}</p>{doctor && !c.accepted_at && c.status === 'assigned' && <form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'accept', acceptScope: true, remuneration: new FormData(e.currentTarget).get('remuneration') }); }}>{c.clinician_country!=='NG'?<><input type="hidden" name="remuneration" value="donated"/><p>International volunteer consultation. No consultation payment is available.</p></>:<ConsultationPreferenceField name="remuneration" label="For this patient" defaultValue={c.remuneration} disabled={busy} paidLabel={"Receive the offered fee — " + formatNaira(Number(c.offered_fee_kobo ?? c.fee_kobo))} donatedLabel="Donate this consultation — no fee" help="Your choice is recorded when you accept. It applies only to this case; your ongoing preference stays unchanged."/>}<label className={`${styles.check} editor-checkbox`}><input type="checkbox" required/><span>I accept the full consultation responsibilities and the payment or donation choice selected above.</span></label><button className="btn btn-primary" disabled={busy}>Accept consultation</button></form>}</section>}
- {c.family_message && <section className={styles.panel}><h2>Explanation and next steps</h2><p className={styles.answer}>{c.family_message}</p>{c.outcome && <p className={styles.meta}>Recorded outcome: {c.outcome.replaceAll('_', ' ')}</p>}<details><summary>Clinical summary</summary><p className={styles.answer}>{c.clinical_summary}</p></details></section>}
+ {(admin || doctor) && c.clinician_name && <section className={styles.panel}><h2>Your consultation</h2><p>Assigned clinician: <strong>{c.clinician_name}</strong></p>{c.remuneration === 'donated' ? <p><strong>{c.accepted_at ? 'Consultation donated' : 'Donation preference selected'}</strong> · No consultation fee is payable{c.accepted_at ? '.' : ' if the clinician accepts this as a donated consultation.'}</p> : <p>{c.accepted_at ? 'Agreed consultation fee' : 'Offered consultation fee'}: <strong>{formatNaira(c.fee_kobo === null ? null : Number(c.fee_kobo))}</strong>. The foundation pays this fee. It is not a bill for the family.</p>}<p>{c.fee_scope}</p>{doctor && !c.accepted_at && c.status === 'assigned' && <form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'accept', acceptScope: true, remuneration: new FormData(e.currentTarget).get('remuneration') }); }}>{c.clinician_country!=='NG'?<><input type="hidden" name="remuneration" value="donated"/><p>International volunteer consultation. No consultation payment is available.</p></>:<ConsultationPreferenceField name="remuneration" label="For this patient" defaultValue={c.remuneration} disabled={busy} paidLabel={"Receive the offered fee — " + formatNaira(Number(c.offered_fee_kobo ?? c.fee_kobo))} donatedLabel="Donate this consultation — no fee" help="Your choice is recorded when you accept. It applies only to this case; your ongoing preference stays unchanged."/>}<label className={`${styles.check} editor-checkbox`}><input type="checkbox" required/><span>I accept the full consultation responsibilities and the payment or donation choice selected above.</span></label><button className="btn btn-primary" disabled={busy}>Accept consultation</button></form>}</section>}
+ {!admin && !doctor && c.has_clinician && <section className={styles.panel}><h2>Your consultation</h2><p>Your case is with the SMA Hope clinical team. Requests and next steps will appear below. The foundation coordinates your consultation; no consultation fee is payable by your family.</p></section>}
+ {c.family_message && <section className={styles.panel}><h2>Explanation and next steps</h2><p className={styles.answer}>{c.family_message}</p>{c.outcome && <p className={styles.meta}>Recorded outcome: {c.outcome.replaceAll('_', ' ')}</p>}{(admin || doctor) && <details><summary>Internal clinical summary</summary><p className={styles.answer}>{c.clinical_summary}</p></details>}</section>}
+ <CaseCorrespondence caseId={caseId} requests={data.requests} files={data.files} admin={admin} doctor={doctor} canRequest={doctor && Boolean(c.accepted_at) && !closed} closed={closed} onRefresh={()=>setReload(x=>x+1)} onUpload={uploadFile}/>
  <section className={styles.panel}><h2>Private documents, photos and videos</h2><p>Optional. Use clear, relevant files and avoid showing anyone else. Accepted: JPEG, PNG, PDF (up to 8 MB); MP4 or MOV (up to 30 MB). Files are never published.</p><ul className={styles.list}>{data.files.map(f => <li key={f.id}><strong>{f.name}</strong><p className={styles.meta}>{f.status === 'quarantined' ? 'Awaiting safety review' : f.status === 'uploading' ? 'Upload incomplete' : f.status}</p>{(f.status === 'ready' || admin && f.status === 'quarantined') && <button className="text-link" disabled={busy} onClick={() => void download(f)}>Download privately</button>}{admin && f.status === 'quarantined' && <form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'review_attachment', fileId: f.id, reference: new FormData(e.currentTarget).get('reference') }); }}><label>Safety review evidence<input name="reference" required minLength={10} maxLength={500}/></label><button className="btn btn-secondary" disabled={busy}>Record safety review</button></form>}</li>)}</ul>{!closed && <form onSubmit={upload} className={styles.form}><label>Choose a file<input name="file" type="file" accept="image/jpeg,image/png,video/mp4,video/quicktime,application/pdf" required/></label><button className="btn btn-secondary" disabled={busy}>Upload privately</button></form>}</section>
- {doctor && c.accepted_at && !closed && <section className={styles.panel}><h2>Record clinical assessment</h2><form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'clinical_update', ...Object.fromEntries(new FormData(e.currentTarget)) }); }}><label>Next stage<select className="contact-purpose-select" name="status"><option value="testing_recommended">Testing recommended</option><option value="completed">Consultation completed</option></select></label><label>Clinical summary<textarea name="summary" required minLength={40} maxLength={6000}/></label><label>Clear explanation and next steps for the family<textarea name="familyMessage" required minLength={30} maxLength={4000}/></label><label>Outcome if completing this consultation<select className="contact-purpose-select" name="outcome" defaultValue=""><option value="">Choose an outcome</option><option value="sma_confirmed">Genetically confirmed SMA</option><option value="sma_not_confirmed">SMA not confirmed</option><option value="inconclusive">Inconclusive — explain onward assessment</option><option value="other_referral">Other clinical referral</option></select></label><p className={styles.meta}>Record confirmation only after reviewing the laboratory report. Do not close a testing-dependent pathway before reviewing the available results and explaining next steps.</p><button className="btn btn-primary" disabled={busy}>Save clinical update</button></form></section>}
+ {doctor && c.accepted_at && !closed && <section className={styles.panel}><h2>Record clinical assessment</h2><form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'clinical_update', ...Object.fromEntries(new FormData(e.currentTarget)) }); }}><label>Next stage<select className="contact-purpose-select" name="status"><option value="testing_recommended">Testing recommended</option><option value="completed">Consultation completed</option></select></label><label>Internal clinical summary — not sent to the family<textarea name="summary" required minLength={40} maxLength={6000}/></label><label>Clear explanation and next steps for the family — do not include your name or personal contact details<textarea name="familyMessage" required minLength={30} maxLength={4000}/></label><label>Outcome if completing this consultation<select className="contact-purpose-select" name="outcome" defaultValue=""><option value="">Choose an outcome</option><option value="sma_confirmed">Genetically confirmed SMA</option><option value="sma_not_confirmed">SMA not confirmed</option><option value="inconclusive">Inconclusive — explain onward assessment</option><option value="other_referral">Other clinical referral</option></select></label><p className={styles.meta}>Record confirmation only after reviewing the laboratory report. Do not close a testing-dependent pathway before reviewing the available results and explaining next steps.</p><button className="btn btn-primary" disabled={busy}>Save clinical update</button></form></section>}
  {admin && <section className={styles.panel}><h2>Case coordination and funding</h2>{c.status === 'reported' && <form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'assign', ...Object.fromEntries(new FormData(e.currentTarget)) }); }}><label>Verified clinician<select className="contact-purpose-select" name="clinicianId" required defaultValue=""><option value="" disabled>Select a clinician</option>{data.clinicians?.map(d => <option key={d.id} value={d.id}>{d.full_name}{d.default_remuneration === "donated" ? " — donates by default" : " — agreed fee by default"}</option>)}</select></label><p className={styles.meta}>Assignment preserves the current default fee and scope. The clinician must accept before beginning work.</p><button className="btn btn-primary" disabled={busy}>Assign consultation</button></form>}{c.status === 'testing_recommended' && <form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'arrange_testing', ...Object.fromEntries(new FormData(e.currentTarget)) }); }}><label>Laboratory and collection arrangement reference<textarea name="reference" required minLength={15} maxLength={500}/></label><button className="btn btn-primary" disabled={busy}>Record testing arrangements</button></form>}{c.status !== 'withdrawn' && <><h3>Propose a programme expense</h3><form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'expense', ...Object.fromEntries(new FormData(e.currentTarget)) }); }}><div className={styles.grid}><label>Expense type<select className="contact-purpose-select" name="kind"><option value="laboratory">Laboratory</option>{c.remuneration !== "donated" && <option value="consultation">Completed consultation</option>}<option value="transport">Transport</option><option value="other">Other</option></select></label><label>Amount in naira<input name="amountNaira" inputMode="decimal" required pattern="[0-9]+([.][0-9]{1,2})?"/></label></div><label>Description<input name="description" required minLength={10} maxLength={500}/></label><label>Invoice or evidence reference<input name="evidenceReference" required minLength={10} maxLength={500}/></label><label>Donor or funding allocation<input name="donorAllocation" required minLength={3} maxLength={180}/></label><p className={styles.meta}>A different administrator must approve this expense. A consultation expense must match the accepted fee and completed clinical work.</p><button className="btn btn-primary" disabled={busy}>Propose expense</button></form></>}</section>}
  {!admin && !doctor && c.status !== 'withdrawn' && <section className={styles.panel}><h2>Your choices</h2><p>You can withdraw this case from the service. The assigned clinician will no longer be able to open it through the portal. This does not automatically delete your records. Contact us if you want to ask about your information or request its deletion.</p><form className={styles.form} onSubmit={e => { e.preventDefault(); void action({ action: 'withdraw' }); }}><label className={`${styles.check} editor-checkbox`}><input type="checkbox" required/><span>I want to withdraw this case from the service.</span></label><button className="btn btn-secondary" disabled={busy}>Withdraw this case</button></form></section>}
  </div>;

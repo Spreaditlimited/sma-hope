@@ -1,15 +1,15 @@
+import {accountDestination} from './destinations';
 import 'server-only';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 export const GOOGLE_REGISTRATION_COOKIE = 'smahope_google_registration';
 export const GOOGLE_REGISTRATION_PATH = '/api/account/google-registration';
 export const GOOGLE_NEW_LEARNER_PATH = '/account/register?google=complete';
-const destinations = ['/account','/account/learn','/account/orders','/account/donations','/account/subscriptions','/account/email-preferences','/account/learn/feedback','/account/diagnostics','/account/clinician'];
 export function googleSignInEnabled() {
   return Boolean(process.env.SMAHOPE_GOOGLE_CLIENT_ID?.trim() && process.env.SMAHOPE_GOOGLE_CLIENT_SECRET?.trim());
 }
 export function googleSignInDestination(value: unknown) {
-  return typeof value === 'string' && destinations.includes(value) ? value : '/account/learn';
+  return accountDestination(value) || '/account/learn';
 }
 export function googleLearningDestination(value: string) {
   return value === '/account/learn';

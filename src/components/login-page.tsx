@@ -1,4 +1,5 @@
 "use client";
+import {accountDestination,adminDestination} from "@/lib/auth/destinations";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { captchaHeaders } from '@/lib/captcha-client';
 import { CaptchaNotice } from '@/components/captcha-notice';
@@ -29,7 +30,7 @@ export function LoginPage({admin = false, setup = false, returnTo = null,googleE
       const result = await (admin ? adminAuth : accountAuth).signIn.email({email:email.trim(),password},{headers:await captchaHeaders(admin?"admin_login":"login")});
       if (result.error) {setError(result.error.message || "Unable to sign in.");return;}
       const next = returnTo || new URLSearchParams(window.location.search).get("next");
-      router.push(admin ? "/admin" : next && ["/account", "/account/learn", "/account/orders", "/account/donations", "/account/subscriptions", "/account/email-preferences", "/account/learn/feedback", "/account/diagnostics", "/account/clinician"].includes(next) ? next : "/account");
+      router.push(admin ? adminDestination(next) || "/admin" : accountDestination(next) || "/account");
       router.refresh();
     } catch (failure) {
       setError(failure instanceof Error && failure.message.startsWith("Security verification") ? failure.message : "Unable to connect. Please check your connection and try again.");
@@ -46,7 +47,7 @@ export function LoginPage({admin = false, setup = false, returnTo = null,googleE
           <Link href="/learn/understanding-sma" className={styles.mobileLogo} aria-label="Back to the SMA Hope course"><BrandLogo /></Link>
           <p className={styles.eyebrow}>{admin ? "SMA Hope administration" : "Your SMA Hope account"}</p>
           <h1>Welcome back.</h1>
-          <p className={styles.intro}>{admin ? "Sign in to manage the foundation’s content, supporters, and operations." : "Sign in to continue learning, view your giving and keep track of your orders."}</p>
+          <p className={styles.intro}>{admin ? "Sign in to manage the foundation’s content, supporters, and operations." : returnTo?.startsWith("/account/diagnostics/") ? "Sign in to view your private case and respond securely to SMA Hope." : "Sign in to continue learning, view your giving and keep track of your orders."}</p>
           {setup && (
             <p className={styles.nextStep}>
               Your account was created after payment. Use the secure link sent to your email to choose your password.

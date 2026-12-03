@@ -1,3 +1,4 @@
+import {transferWebhook} from '@/lib/clinician-payments/payouts';
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { sendTransactionalEmail } from "@/lib/email";
@@ -69,6 +70,10 @@ export async function POST(request: Request) {
   }
   const event = String(payload.event || "");
   const data = (payload.data || {}) as Record<string, unknown>;
+  if (['transfer.success','transfer.failed','transfer.reversed'].includes(event)) {
+    try { return NextResponse.json({ok:true,handled:await transferWebhook(data)}); }
+    catch { return NextResponse.json({ok:false,error:'Transfer reconciliation unavailable; retry this event.'},{status:503}); }
+  }
   const metadata =
     typeof data.metadata === "object" && data.metadata !== null
       ? (data.metadata as Record<string, unknown>)

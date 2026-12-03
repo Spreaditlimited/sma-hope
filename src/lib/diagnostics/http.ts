@@ -14,4 +14,4 @@ export async function body(request: Request, max = 20000) { const reader = reque
     }
     chunks.push(value);
 } return Buffer.concat(chunks); }
-export async function input(request: Request) { return JSON.parse((await body(request)).toString('utf8')); }
+export async function input(request: Request, max = 20000) { return JSON.parse((await body(request,max)).toString('utf8')); }

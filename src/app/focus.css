@@ -1,0 +1,24 @@
+/* Shared focus treatment: no coloured border rings or outer glow. */
+html body :is(:focus, :focus-visible, :focus-within) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+html body :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, [role="combobox"]):focus {
+  border-color: var(--line) !important;
+}
+/* Keyboard navigation stays visible through surface and text changes. */
+html body :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus-visible {
+  background-color: var(--surface-muted) !important;
+}
+html body :is(a, button, summary, [role="combobox"]):focus-visible {
+  text-decoration: underline !important;
+  text-underline-offset: .25em;
+  text-decoration-thickness: 2px;
+}
+html body :is(input[type="checkbox"], input[type="radio"]):focus-visible {
+  filter: brightness(.78);
+}
+html body [role="option"][data-highlighted] {
+  outline: none !important;
+  box-shadow: none !important;
+}

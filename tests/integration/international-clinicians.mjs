@@ -4,7 +4,7 @@ import {parseEnv} from 'node:util';
 import {randomUUID} from 'node:crypto';
 import mysql from 'mysql2/promise';
 import {hashPassword} from 'better-auth/crypto';
-const env=parseEnv(fs.readFileSync('/private/tmp/sma-lms-test.env','utf8')),u=new URL(env.SMAHOPE_TEST_DATABASE_URL);
+const env=parseEnv(fs.readFileSync(process.env.SMAHOPE_TEST_ENV_FILE||'/private/tmp/sma-lms-test.env','utf8')),u=new URL(env.SMAHOPE_TEST_DATABASE_URL);
 if(!['127.0.0.1:33317','127.0.0.1:33327'].includes(u.host)||u.pathname!=='/smahope_test')throw Error('Isolated synthetic database required');
 const db=await mysql.createConnection({host:u.hostname,port:Number(u.port),user:u.username,password:decodeURIComponent(u.password),database:'smahope_test'});
 const origin=env.SMAHOPE_AUTH_URL||'http://localhost:3041',password='Synthetic-Password-'+randomUUID(),owned=[],caseIds=[],mailFile='/private/tmp/sma-clinician-test-mail.json';let n=0;
@@ -48,7 +48,7 @@ try {
  const cookie=await setup(email);const [[doctor]]=await db.query('SELECT * FROM diagnostic_clinicians WHERE user_id=?',[user.id]);
  assert.equal(doctor.country_code,'GB');assert.equal(doctor.default_remuneration,'donated');assert.equal(Number(doctor.nigeria_assessment_approved),0);
  check('Public international application survives email setup, confirmation and sign-in with country, regulator and volunteer status intact');
- const verify={action:'verify_clinician',clinicianId:doctor.id,status:'approved',verifiedUntil:'2027-06-01',reference:'Synthetic independent GMC and identity evidence; no real clinical approval'};
+ const verify={action:'verify_clinician',mdcnConfirmed:true,clinicianId:doctor.id,status:'approved',verifiedUntil:'2027-06-01',reference:'Synthetic independent GMC and identity evidence; no real clinical approval'};
  await post('/api/admin/diagnostics',verify,400,admin.cookie);
  assert.equal((await api('/api/diagnostics/credentials')).status,401);
  const fake=new FormData();fake.append('file',new Blob(['not a PDF'],{type:'application/pdf'}),'invalid.pdf');let r=await fetch(origin+'/api/diagnostics/credentials',{method:'POST',headers:{Cookie:cookie,Origin:origin},body:fake});assert.equal(r.status,400);

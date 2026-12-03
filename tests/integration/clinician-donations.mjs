@@ -4,7 +4,7 @@ import {parseEnv} from 'node:util';
 import {randomUUID} from 'node:crypto';
 import mysql from 'mysql2/promise';
 import {hashPassword} from 'better-auth/crypto';
-const env=parseEnv(fs.readFileSync('/private/tmp/sma-lms-test.env','utf8')),u=new URL(env.SMAHOPE_TEST_DATABASE_URL);
+const env=parseEnv(fs.readFileSync(process.env.SMAHOPE_TEST_ENV_FILE||'/private/tmp/sma-lms-test.env','utf8')),u=new URL(env.SMAHOPE_TEST_DATABASE_URL);
 if(!['127.0.0.1:33317','127.0.0.1:33327'].includes(u.host)||u.pathname!=='/smahope_test')throw Error('Isolated synthetic database required');
 const db=await mysql.createConnection({host:u.hostname,port:Number(u.port),user:u.username,password:decodeURIComponent(u.password),database:'smahope_test'});
 const origin=env.SMAHOPE_AUTH_URL||'http://localhost:3041',password='Synthetic-Password-'+randomUUID(),owned=[],caseIds=[],mailFile='/private/tmp/sma-clinician-test-mail.json';let n=0;
@@ -45,7 +45,7 @@ try{
  const [[user]]=await db.query('SELECT id FROM account_identity WHERE email=?',[email]);owned.push({id:user.id,scope:'account'});const doctorCookie=await setup(email);
  const [[doctor]]=await db.query('SELECT * FROM diagnostic_clinicians WHERE user_id=?',[user.id]);assert.equal(doctor.default_remuneration,'donated');check('The public application and password setup preserve an ongoing donation preference');
  const admin=await identity('administrator','admin'),family=await identity('account'),other=await identity('account');
- await post('/api/admin/diagnostics',{action:'verify_clinician',clinicianId:doctor.id,status:'approved',verifiedUntil:'2027-06-01',reference:'Synthetic independent identity and professional checks'},200,admin.cookie);
+ await post('/api/admin/diagnostics',{action:'verify_clinician',mdcnConfirmed:true,clinicianId:doctor.id,status:'approved',verifiedUntil:'2027-06-01',reference:'Synthetic independent identity and professional checks'},200,admin.cookie);
  async function settings(fee){await post('/api/admin/diagnostics',{action:'settings',feeNaira:String(fee),intakeOpen:true,readinessConfirmed:true,readinessReference:'Owner-authorised local synthetic programme readiness'},200,admin.cookie);}
  async function detail(id,cookie=doctorCookie){return (await api('/api/diagnostics?case='+id,{cookie})).json();}
  async function report(){const c=await post('/api/diagnostics',{action:'report',patientName:'Synthetic donation patient '+randomUUID(),ageMonths:18,relationship:'parent',state:'Lagos',lga:'Ikeja',phone:'08000000000',concerns:'Synthetic persistent weakness and delayed movement milestones.',consent:true,sharingConsent:true},200,family.cookie);caseIds.push(c.id);const before=await detail(c.id,family.cookie);await post('/api/admin/diagnostics',{action:'assign',caseId:c.id,version:before.case.version,clinicianId:doctor.id},200,admin.cookie);return c.id;}

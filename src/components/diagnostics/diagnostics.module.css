@@ -168,3 +168,71 @@
 .credentialPanel a { overflow-wrap:anywhere; }
 
 .applicationDetails { display:grid; gap:26px; min-width:0; }
+
+/* Case correspondence shares the site's spacing, controls and dark-theme tokens. */
+.correspondenceHeading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+.correspondenceHeading h2, .correspondenceHeading h3 { margin-top:0; }
+.requestThread, .requestItems { display:grid; gap:24px; margin-top:28px; min-width:0; }
+.requestCard { padding:28px; border:1px solid var(--line); border-radius:10px; min-width:0; scroll-margin-top:100px; }
+.requestItem { display:grid; gap:20px; padding:24px; border:1px solid var(--line); border-radius:8px; min-width:0; margin:0; }
+.requestItem legend { font-weight:600; padding-inline:8px; max-width:100%; overflow-wrap:anywhere; line-height:1.6; }
+.requestPreview { padding:24px; margin-top:24px; border:1px solid var(--line); background:var(--surface-muted); border-radius:8px; min-width:0; }
+.responseItem + .responseItem { margin-top:26px; padding-top:20px; border-top:1px solid var(--line); }
+.requestCard .actions, .requestPreview .actions { margin-top:24px; }
+@media(max-width:640px) { .requestCard, .requestItem, .requestPreview { padding:20px 16px; } .correspondenceHeading { gap:12px; } .correspondenceHeading > .btn { width:100%; } }
+
+/* Private diagnostic pages follow the shared dashboard panel treatment. */
+:global(.workspace) .panel,
+:global(.workspace) .stats div,
+:global(.workspace) .requestCard,
+:global(.workspace) .requestItem,
+:global(.workspace) .requestPreview {
+  border-radius: 5px;
+  box-shadow: none;
+}
+.panel .correspondenceHeading h2,
+.panel .correspondenceHeading h3 { margin-top: 0; }
+
+.bankForm { max-width:560px; }
+.bankForm .requestPreview { margin-top:0; }
+
+/* Clinician workspaces prioritise cases while keeping profile administration compact. */
+.clinicianJumpLinks { display:flex; flex-wrap:wrap; gap:14px 28px; padding:0 0 24px; margin:24px 0 32px; border-bottom:1px solid var(--line); font-size:15px; font-weight:600; }
+.clinicianJumpLinks a { line-height:1.7; }
+.profileDetails { margin-top:24px; border-top:1px solid var(--line); padding-top:22px; }
+.profileDetails > summary { cursor:pointer; font-size:16px; font-weight:600; color:var(--text); line-height:1.7; }
+.profileDetails[open] > summary { margin-bottom:24px; }
+.profileDetails .credentialPanel { margin-block:24px; }
+.profilePreference { margin-top:32px; padding-top:28px; border-top:1px solid var(--line); }
+.requestPreview > :first-child, .profilePreference > :first-child { margin-top:0; }
+.form > .meta, .formSectionHeading p { margin:0; }
+.form > .actions { margin-top:0; }
+.formSection { min-width:0; padding-top:30px; border-top:1px solid var(--line); }
+.formSectionHeading { display:flex; gap:16px; align-items:flex-start; margin-bottom:24px; }
+.formSectionHeading > span { flex:0 0 auto; white-space:nowrap; font-size:13px; font-weight:700; line-height:1.7; padding-top:4px; color:var(--text-soft); }
+.panel .formSectionHeading h3 { margin:0 0 8px; font-size:22px; }
+.formSectionHeading > div { min-width:0; }
+.formSectionHeading p { font-size:15px; line-height:1.7; color:var(--text-soft); }
+.consentGroup { display:grid; gap:20px; min-width:0; padding-top:28px; border-top:1px solid var(--line); }
+.applicationDetails > .btn { justify-self:start; white-space:normal; }
+.clinicianSteps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 36px; margin-top:32px !important; }
+.clinicianSteps li { padding-bottom:0; }
+.page :global(#assigned-consultations), .page :global(#clinician-profile), .page :global(#clinician-payouts) { scroll-margin-top:96px; }
+@media(max-width:640px){
+ .clinicianStats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+ .clinicianStats div { padding:16px 12px; }
+ .clinicianStats strong { font-size:28px; }
+ .clinicianStats span { font-size:12px; line-height:1.5; }
+ .clinicianJumpLinks { gap:12px 20px; font-size:14px; margin-bottom:24px; }
+ .formSection { padding-top:24px; }
+ .formSectionHeading { gap:12px; margin-bottom:22px; }
+ .clinicianSteps { grid-template-columns:1fr; gap:24px; }
+ .applicationDetails > .btn { justify-self:stretch; width:100%; }
+}
+
+.bankCombobox { position:relative; min-width:0; }
+.bankCombobox > input { width:100%; padding-right:48px; }
+.bankSearchIcon { position:absolute; right:16px; top:18px; pointer-events:none; color:var(--text-soft); }
+.bankSearchMenu { position:absolute; z-index:30; top:calc(100% + 6px); left:0; width:100%; max-height:260px; overflow-y:auto; overscroll-behavior:contain; font-size:16px; line-height:1.6; }
+.bankSearchMenu > [role="option"] { cursor:pointer; overflow-wrap:anywhere; }
+.bankSearchEmpty { margin:0; padding:14px; font-size:15px; color:var(--text-soft); }

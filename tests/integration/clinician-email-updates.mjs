@@ -4,7 +4,7 @@ import {parseEnv} from 'node:util';
 import {randomUUID} from 'node:crypto';
 import mysql from 'mysql2/promise';
 import {hashPassword} from 'better-auth/crypto';
-const env=parseEnv(fs.readFileSync('/private/tmp/sma-lms-test.env','utf8')),u=new URL(env.SMAHOPE_TEST_DATABASE_URL);
+const env=parseEnv(fs.readFileSync(process.env.SMAHOPE_TEST_ENV_FILE||'/private/tmp/sma-lms-test.env','utf8')),u=new URL(env.SMAHOPE_TEST_DATABASE_URL);
 if(!['127.0.0.1:33317','127.0.0.1:33327'].includes(u.host)||u.pathname!=='/smahope_test')throw Error('Isolated synthetic database required');
 const db=await mysql.createConnection({host:u.hostname,port:Number(u.port),user:u.username,password:decodeURIComponent(u.password),database:'smahope_test'});
 const origin=env.SMAHOPE_AUTH_URL||'http://localhost:3041',password='Synthetic-Password-'+randomUUID(),owned=[],caseIds=[],mailFile='/private/tmp/sma-clinician-test-mail.json';let n=0;
@@ -39,7 +39,7 @@ async function setup(email){
  return login(email,password);
 }
 const application={action:'apply',fullName:'Synthetic Email Doctor',countryCode:'NG',registrationAuthority:'Medical and Dental Council of Nigeria',verificationUrl:'https://www.mdcn.gov.ng/',registrationNumber:'SYNTHETIC-'+randomUUID(),specialty:'Paediatrics',workplace:'Synthetic practice',state:'Lagos',phone:'+2340000000000',availability:'Synthetic availability for testing only',consent:true,terms:true,defaultRemuneration:'paid'};
-async function flush(){const r=await fetch(origin+'/api/cron/diagnostic-notifications',{headers:{Authorization:'Bearer synthetic-notification-cron-secret-2026'}});assert.equal(r.status,200);return r.json();}
+async function flush(){const r=await fetch(origin+'/api/cron/diagnostic-notifications',{headers:{Authorization:'Bearer '+(env.CRON_SECRET||'synthetic-notification-cron-secret-2026')}});assert.equal(r.status,200);return r.json();}
 async function latest(kind,source){const [[r]]=await db.query('SELECT * FROM diagnostic_notifications WHERE kind=? AND source_id=? ORDER BY created_at DESC LIMIT 1',[kind,source]);return r;}
 function mailFor(row){return JSON.parse(fs.readFileSync(mailFile,'utf8')).filter(m=>m.includes('<diagnostic-'+row.id+'@smahope.org>')).map(m=>m.replace(/=\r\n/g,'').replace(/=([A-F0-9]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))));}
 async function delivered(kind,source){for(let i=0;i<15;i++){const row=await latest(kind,source);assert.ok(row,'Notification is queued');if(row.status==='sent'){assert.ok(mailFor(row).length>=1);return row;}await flush();}assert.fail('Email was not delivered');}
@@ -49,7 +49,7 @@ try{
  let receipt=await delivered('doctor_receipt',applied.id);let raw=mailFor(receipt)[0];assert.ok(raw.includes(doctor.email));assert.ok(raw.includes('/account/clinician'));assert.ok(raw.includes('current practising'));assert.ok(!raw.includes(application.registrationNumber));
  const countBefore=mailFor(receipt).length;await post('/api/diagnostics',application,409,doctor.cookie);await flush();assert.equal(mailFor(receipt).length,countBefore);
  check('Signed-in applications send one acknowledgement with next steps; duplicate submissions and retry jobs do not resend it');
- const verify={action:'verify_clinician',clinicianId:applied.id,status:'approved',verifiedUntil:'2027-06-01',reference:'INTERNAL ONLY Synthetic credential and workplace verification'};
+ const verify={action:'verify_clinician',mdcnConfirmed:true,clinicianId:applied.id,status:'approved',verifiedUntil:'2027-06-01',reference:'INTERNAL ONLY Synthetic credential and workplace verification'};
  await post('/api/admin/diagnostics',verify,200,admin.cookie);let decision=await delivered('doctor_decision',applied.id);raw=mailFor(decision)[0];assert.ok(raw.includes(doctor.email));assert.ok(!raw.includes('INTERNAL ONLY'));assert.ok(raw.includes('eligible to be considered'));
  await post('/api/admin/diagnostics',verify,200,admin.cookie);const [[decisions]]=await db.query("SELECT COUNT(*) n FROM diagnostic_notifications WHERE kind='doctor_decision' AND source_id=?",[applied.id]);assert.equal(Number(decisions.n),1);
  check('Approval sends an accurate email without internal notes; recording the same decision does not send a duplicate');
