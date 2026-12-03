@@ -41,6 +41,14 @@ async function caseDelivery(row:RowDataPacket) {
 }
 
 async function financeDelivery(row:RowDataPacket){
+ if(row.kind==='consult_complete'){
+  const [[c]]=await getPool().promise().query<RowDataPacket[]>("SELECT c.status,c.remuneration,c.fee_kobo,d.user_id,i.email,i.active FROM diagnostic_cases c JOIN diagnostic_clinicians d ON d.id=c.clinician_id JOIN account_identity i ON i.id=d.user_id WHERE c.id=?",[row.source_id]);
+  if(!c||c.status!=='completed'||row.recipient_user_id&&(row.recipient_user_id!==c.user_id||!c.active))return null;
+  const admin=!row.recipient_user_id,paid=c.remuneration==='paid'&&Number(c.fee_kobo)>0,url=authOrigin()+(admin?'/admin/diagnostics':'/account/diagnostics/'+row.source_id);
+  const heading=paid?'Consultation completed. Payment review requested.':'A donated consultation is complete.';
+  const explanation=paid?'The agreed consultation fee has been submitted for foundation review. The foundation must record its funding allocation and approve the request before authorising payment. Completion does not send money automatically.':'The consultation was donated, so no payment request has been created.';
+  return {to:admin?'help@smahope.org':c.email,subject:paid?'Consultation payment request — SMA Hope':'Consultation completed — SMA Hope',text:heading+'\n\n'+explanation+'\n\n'+url+'\n\nPatient information is available only in the private dashboard.',design:{heading,eyebrow:'SMA Hope · Consultation completion',action:{label:admin?'Review in administration':'Review consultation',url}}};
+ }
  if(row.kind==='bank_changed'){
   const [[c]]=await getPool().promise().query<RowDataPacket[]>('SELECT i.email FROM diagnostic_clinicians d JOIN account_identity i ON i.id=d.user_id WHERE d.id=? AND d.user_id=? AND i.active=1',[row.source_id,row.recipient_user_id]);if(!c)return null;
   const payload=JSON.parse(row.payload_json||'{}'),lastFour=String(payload.lastFour||'').replace(/[^0-9]/g,'').slice(-4),url=authOrigin()+'/account/clinician';
@@ -67,7 +75,7 @@ export async function flushDiagnosticNotifications(limit=3) {
   for(const row of pending){
     try{
       let result:{ok:boolean;skipped?:boolean};
-      if(['bank_changed','payout_update'].includes(row.kind)){
+      if(['bank_changed','payout_update','consult_complete'].includes(row.kind)){
         const message=await financeDelivery(row);
         if(!message){await getPool().promise().query("UPDATE diagnostic_notifications SET status='cancelled',locked_until=NULL,lock_token=NULL WHERE id=? AND lock_token=?",[row.id,token]);continue;}
         result=await sendTransactionalEmail({...message,messageId:'<diagnostic-'+row.id+'@smahope.org>'});

@@ -22,3 +22,7 @@ html body [role="option"][data-highlighted] {
   outline: none !important;
   box-shadow: none !important;
 }
+/* Open and hovered selectors keep the same neutral border, too. */
+html body :is(select, [role="combobox"]):is(:hover, [data-state="open"]) {
+  border-color: var(--line) !important;
+}

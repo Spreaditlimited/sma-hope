@@ -24,8 +24,8 @@ async function completedExpense(){
  const c=await post(family.cookie,{...familyBody,patientName:'Synthetic Patient '+randomUUID()});caseIds.push(c.id);
  let d=await detail(admin.cookie,c.id,true);await post(admin.cookie,{action:'assign',caseId:c.id,version:d.case.version,clinicianId:doctorId},200,true);
  d=await detail(doctor.cookie,c.id);await post(doctor.cookie,{action:'accept',caseId:c.id,version:d.case.version,acceptScope:true});d=await detail(doctor.cookie,c.id);
- await post(doctor.cookie,{action:'clinical_update',caseId:c.id,version:d.case.version,status:'completed',summary:'A completed synthetic assessment, recorded for isolated testing only.',familyMessage:'The agreed next steps have been explained to this synthetic family.',outcome:'other_referral'});
- await post(admin.cookie,{action:'expense',caseId:c.id,kind:'consultation',amountNaira:'25000',description:'Completed synthetic consultation',evidenceReference:'Synthetic completion evidence',donorAllocation:'Synthetic funding'},200,true);
+ await post(doctor.cookie,{action:'clinical_update',caseId:c.id,version:d.case.version,status:'completed',completionConfirmed:true,completionBasis:'assessment_complete',summary:'A completed synthetic assessment, recorded for isolated testing only.',familyMessage:'The agreed next steps have been explained to this synthetic family.',outcome:'other_referral'});
+ await post(admin.cookie,{action:'expense',caseId:c.id,kind:'consultation',amountNaira:'25000',description:'Completed synthetic consultation',evidenceReference:'Synthetic completion evidence',donorAllocation:'Synthetic funding'},409,true);
  const [[f]]=await db.query("SELECT * FROM diagnostic_finance WHERE case_id=?",[c.id]);return f;
 }
 try{
@@ -54,7 +54,7 @@ try{
  let profileView=await (await api('/api/diagnostics',{cookie:doctor.cookie})).json();assert.equal(profileView.profile.payoutEligible,false);
  await post(doctor.cookie,{action:'consultation_preference',remuneration:'paid'});check('Volunteer-only Nigerian clinicians have no banking access until choosing paid work');
  const f=await completedExpense();await payout(admin.cookie,{action:'initiate',financeId:f.id,bankVersion:saved.version,confirm:true},409);
- await post(admin.cookie,{action:'approve_expense',financeId:f.id},409,true);await post(reviewer.cookie,{action:'approve_expense',financeId:f.id},200,true);
+ await post(admin.cookie,{action:'approve_expense',financeId:f.id},400,true);await post(reviewer.cookie,{action:'approve_expense',financeId:f.id,donorAllocation:'Synthetic funding'},200,true);
  await post(doctor.cookie,{action:'consultation_preference',remuneration:'donated'});
  assert.equal((await api('/api/diagnostics/banking',{cookie:doctor.cookie})).status,200);profileView=await (await api('/api/diagnostics',{cookie:doctor.cookie})).json();assert.equal(profileView.profile.payoutEligible,true);
  await post(doctor.cookie,{action:'consultation_preference',remuneration:'paid'});check('An accepted paid case retains banking access despite a volunteer default');
@@ -77,9 +77,9 @@ try{
  challenge=await bank(doctor.cookie,{action:'send_code',bankCode:'058',accountNumber:'0987654321'});const nextCode=otp(email);
  await bank(doctor.cookie,{action:'confirm',challengeId:challenge.challengeId,code:correct===nextCode?'000000':correct},409);await bank(doctor.cookie,{action:'confirm',challengeId:challenge.challengeId,code:nextCode});
  b=await (await api('/api/diagnostics/banking',{cookie:doctor.cookie})).json();assert.equal(b.bank.last_four,'4321');assert.equal(b.bank.version,2);check('Updating an existing bank requires a fresh account-bound OTP and increments its version');
- setProvider({initStatus:'otp'});const f2=await completedExpense();await post(reviewer.cookie,{action:'approve_expense',financeId:f2.id},200,true);view=await preview(admin,f2.id);
+ setProvider({initStatus:'otp'});const f2=await completedExpense();await post(reviewer.cookie,{action:'approve_expense',financeId:f2.id,donorAllocation:'Synthetic funding'},200,true);view=await preview(admin,f2.id);
  await payout(admin.cookie,{action:'initiate',financeId:f2.id,bankVersion:view.bank.version,confirm:true});const [[p2]]=await db.query('SELECT * FROM diagnostic_payouts WHERE finance_id=?',[f2.id]);assert.equal(p2.status,'otp_required');await payout(admin.cookie,{action:'finalize',payoutId:p2.id,code:'000000'},503);const final=await payout(admin.cookie,{action:'finalize',payoutId:p2.id,code:'123456'});assert.equal(final.status,'paid');check('Paystack merchant OTP is handled separately; only the correct authorisation completes payment');
- setProvider({initStatus:'pending',timeoutInitiate:true});const f3=await completedExpense();await post(reviewer.cookie,{action:'approve_expense',financeId:f3.id},200,true);view=await preview(admin,f3.id);
+ setProvider({initStatus:'pending',timeoutInitiate:true});const f3=await completedExpense();await post(reviewer.cookie,{action:'approve_expense',financeId:f3.id,donorAllocation:'Synthetic funding'},200,true);view=await preview(admin,f3.id);
  await db.query('DELETE FROM auth_rate_limit');
  const uncertain=await payout(admin.cookie,{action:'initiate',financeId:f3.id,bankVersion:view.bank.version,confirm:true});assert.equal(uncertain.status,'needs_review');const before=fixture().initCalls.length;setProvider({timeoutInitiate:false});const recover=await payout(admin.cookie,{action:'initiate',financeId:f3.id,bankVersion:view.bank.version,confirm:true});assert.equal(recover.status,'processing');assert.equal(fixture().initCalls.length,before);check('Timeout recovery verifies the existing reference without submitting a second transfer');
  await db.query('DELETE FROM auth_rate_limit');

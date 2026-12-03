@@ -57,3 +57,14 @@ export function matchesMagic(data: Uint8Array, mime: string) { const a = Array.f
     return a[0] === 255 && a[1] === 216 && a[2] === 255; if (mime === 'image/png')
     return a.slice(0, 8).join(',') === '137,80,78,71,13,10,26,10'; if (mime === 'application/pdf')
     return ascii(0, 5) === '%PDF-'; return ascii(4, 8) === 'ftyp'; }
+
+export function completionReview(raw:unknown,previousStatus:string,outcome:string){
+ const v=object(raw);
+ if(v.completionConfirmed!==true)throw new DiagnosticError('Confirm the complete consultation responsibilities before closing this case.');
+ const basis=choice(v.completionBasis,['assessment_complete','results_reviewed','agreed_handover'],'completion basis');
+ if(['testing_recommended','testing_arranged'].includes(previousStatus)&&basis==='assessment_complete')throw new DiagnosticError('Review the required results or document an agreed onward handover before closing this testing pathway.',409);
+ if(outcome==='sma_confirmed'&&basis!=='results_reviewed')throw new DiagnosticError('Confirmed SMA requires a completed laboratory result review.');
+ if(basis==='agreed_handover'&&!['inconclusive','other_referral'].includes(outcome))throw new DiagnosticError('Record an inconclusive outcome or onward referral when handing over unresolved testing.');
+ const reason=basis==='agreed_handover'?text(v.closureReason,'agreed handover and outstanding work',1500,40):'';
+ return {basis,reason,confirmed:true};
+}

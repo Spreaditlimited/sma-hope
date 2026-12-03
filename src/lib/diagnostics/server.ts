@@ -7,7 +7,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import type { PoolConnection } from 'mysql2/promise';
 import type { RowDataPacket } from 'mysql2';
 import { getPool } from '@/lib/database/pool';
-import { CONSULTATION_SCOPE, CONSENT_VERSION, DiagnosticError, assertTransition, caseInput, clinicianInput, choice, id, integer, moneyKobo, object, OUTCOMES, text } from './domain';
+import { CONSULTATION_SCOPE, CONSENT_VERSION, completionReview, DiagnosticError, assertTransition, caseInput, clinicianInput, choice, id, integer, moneyKobo, object, OUTCOMES, text } from './domain';
 import { queueDiagnosticNotification, queueClinicianEmail } from './notifications';
 import { storageConfigured, verifyStorage } from './storage';
 export type Actor = {
@@ -62,7 +62,8 @@ export async function workspace(actor: Actor, caseId?: string) {
             const family = actor.role !== 'admin' && !doctor;
             // Use an explicit allowlist: family responses never contain clinician IDs, names, payment or internal clinical notes.
             const patientView = {id:c.id,reference:c.reference,patient_name:c.patient_name,age_months:c.age_months,state:c.state,lga:c.lga,phone:c.phone,relationship:c.relationship,concerns:c.concerns,history:c.history,status:c.status,version:c.version,has_clinician:Boolean(c.clinician_id),family_message:familyText(c.family_message,c.clinician_name),outcome:c.outcome};
-            return { case: family ? patientView : safe, files:files.map(({uploaded_by,...f})=>({...f,name:family?familyText(f.name,c.clinician_name):f.name,responseEligible:uploaded_by===actor.userId})), clinicians: eligible, isAssignedClinician: doctor, requests:await correspondence(db,actor,c) };
+            const [consultationFinance]=family?[[]]:await db.query<RowDataPacket[]>("SELECT f.id,f.status,f.amount_kobo,p.status payout_status FROM diagnostic_finance f LEFT JOIN diagnostic_payouts p ON p.finance_id=f.id WHERE f.case_id=? AND f.kind='consultation' ORDER BY f.created_at DESC LIMIT 1",[c.id]);
+            return { case: family ? patientView : safe, ...(!family?{consultationPayment:consultationFinance[0]||null,completionReview:c.completion_review_json?JSON.parse(c.completion_review_json):null}:{}), files:files.map(({uploaded_by,...f})=>({...f,name:family?familyText(f.name,c.clinician_name):f.name,responseEligible:uploaded_by===actor.userId})), clinicians: eligible, isAssignedClinician: doctor, requests:await correspondence(db,actor,c) };
         });
     const profile = await clinician(actor.userId);
     const verified = isVerified(profile);
@@ -148,18 +149,33 @@ export async function accountAction(actor: Actor, raw: unknown) {
         }
         if (action !== 'clinical_update' || !c.accepted_at)
             throw new DiagnosticError('Accept the assigned consultation before recording clinical work.', 409);
-        const status = choice(v.status, ['testing_recommended', 'completed'], 'next stage');
+        const status = choice(v.status, ['assessment', 'testing_recommended', 'testing_arranged', 'completed'], 'next stage');
         if(status==='completed') { const [pending]=await db.query<RowDataPacket[]>("SELECT id FROM diagnostic_requests WHERE case_id=? AND status IN ('open','responded') LIMIT 1",[c.id]); if(pending.length)throw new DiagnosticError('Resolve or cancel outstanding information requests before completing this consultation.',409); }
-        assertTransition(c.status, status, 'clinician');
+        if(status!==c.status)assertTransition(c.status, status, 'clinician');
+        if(status==='completed'&&c.status==='completed')throw new DiagnosticError('This consultation is already completed.',409);
         const summary = text(v.summary, 'clinical summary', 6000, 40), message = text(v.familyMessage, 'explanation for the family', 4000, 30);
         if(familyText(message,c.clinician_name)!==message)throw new DiagnosticError('Please remove your name from the family explanation. This is sent on behalf of SMA Hope.');
         const outcome = status === 'completed' ? choice(v.outcome, OUTCOMES, 'clinical outcome') : null;
-        if (outcome === 'sma_confirmed') {
+        const completion=status==='completed'?completionReview(v,c.status,outcome!):null;
+        if (completion?.basis === 'results_reviewed') {
             const [reports] = await db.query<RowDataPacket[]>(`SELECT id FROM diagnostic_attachments WHERE case_id=? AND status='ready' AND mime='application/pdf'`, [c.id]);
             if (!reports.length)
-                throw new DiagnosticError('Add and verify the laboratory report before recording genetically confirmed SMA.');
+                throw new DiagnosticError('Add and verify the laboratory report before confirming that results have been reviewed.');
         }
         await db.query(`UPDATE diagnostic_cases SET status=?,clinical_summary=?,family_message=?,outcome=?,completed_at=?,version=version+1,updated_at=NOW(3) WHERE id=?`, [status, summary, message, outcome, status === 'completed' ? new Date() : null, c.id]);
+        if(completion){
+            await db.query('UPDATE diagnostic_cases SET completion_review_json=? WHERE id=?',[JSON.stringify({...completion,confirmedBy:actor.userId,confirmedAt:new Date().toISOString()}),c.id]);
+            let financeId:string|null=null;
+            if(c.clinician_country==='NG'&&c.remuneration==='paid'&&Number(c.fee_kobo)>0){
+                const [existing]=await db.query<RowDataPacket[]>("SELECT id FROM diagnostic_finance WHERE case_id=? AND kind='consultation'",[c.id]);
+                financeId=String(existing[0]?.id||randomUUID());
+                if(!existing.length){
+                    await db.query("INSERT INTO diagnostic_finance(id,case_id,kind,amount_kobo,description,evidence_reference,created_by,donor_allocation) VALUES(?,?,'consultation',?,?,?,?,?)",[financeId,c.id,c.fee_kobo,'Completed consultation — automatic payout request','Consultation completion record: '+c.reference,actor.userId,'']);
+                    await audit(db,actor,'consultation.payout_requested',financeId,{caseId:c.id,amountKobo:Number(c.fee_kobo),automatic:true});
+                }
+            }
+            for(const recipient of [actor.userId,null])await db.query("INSERT INTO diagnostic_notifications(id,event_key,kind,source_id,recipient_user_id,payload_json) VALUES(?,?,'consult_complete',?,?,?)",[randomUUID(),'completion:'+c.id+':'+(recipient||'admin'),c.id,recipient,JSON.stringify({financeId})]);
+        }
         await audit(db, actor, 'clinical.' + status, c.id, { outcome });
         return { ok: true };
     });
@@ -234,7 +250,8 @@ export async function adminAction(actor: Actor, raw: unknown) {
             if (action === 'approve_expense') {
                 if (f.status !== 'proposed' || f.created_by === actor.userId)
                     throw new DiagnosticError('Another administrator must approve this expense.', 409);
-                await db.query(`UPDATE diagnostic_finance SET status='approved',approved_by=? WHERE id=?`, [actor.userId, fid]);
+                const allocation=text(v.donorAllocation??f.donor_allocation,'funding allocation',180,3);
+                await db.query(`UPDATE diagnostic_finance SET status='approved',approved_by=?,donor_allocation=? WHERE id=?`, [actor.userId,allocation,fid]);
             }
             else {
                 if (f.status !== 'approved')

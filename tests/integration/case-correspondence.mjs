@@ -73,7 +73,7 @@ try {
  mails=JSON.parse(fs.readFileSync(mailFile,'utf8'));assert.ok(mails.some(m=>m.includes('A case response is ready to review')));const [[queued]]=await db.query("SELECT COUNT(*) count FROM diagnostic_notifications WHERE kind='case_response' AND source_id=?",[rid]);assert.equal(queued.count,2);
  check('Response notifies assigned clinician and foundation administration');
  detailData=await detail(doctor.cookie,c.id);
- await post(doctor.cookie,{action:'clinical_update',caseId:c.id,version:detailData.case.version,status:'completed',summary:'Synthetic internal summary for clinician and foundation only.',familyMessage:'The next steps are explained here without any identifying information.',outcome:'other_referral'},409);
+ await post(doctor.cookie,{action:'clinical_update',caseId:c.id,version:detailData.case.version,status:'completed',completionConfirmed:true,completionBasis:'assessment_complete',summary:'Synthetic internal summary for clinician and foundation only.',familyMessage:'The next steps are explained here without any identifying information.',outcome:'other_referral'},409);
  await correspondence(doctor.cookie,{action:'resolve_request',caseId:c.id,requestId:rid});
  const follow=await correspondence(doctor.cookie,{...request,message:'Please clarify whether the existing report describes the concern now reported.'});
  await db.query("UPDATE diagnostic_requests SET sent_at=DATE_SUB(NOW(),INTERVAL 8 DAY) WHERE id=?",[follow.requestId]);
