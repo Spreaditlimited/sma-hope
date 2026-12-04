@@ -1,0 +1,6 @@
+import fs from 'node:fs';import {parseEnv} from 'node:util';import {randomBytes} from 'node:crypto';import {spawn} from 'node:child_process';
+const saved=parseEnv(fs.readFileSync('/private/tmp/sma-lms-test.env','utf8'));if(!saved.SMAHOPE_TEST_DATABASE_URL?.includes('@127.0.0.1:33327/smahope_test'))throw Error('Isolated MySQL required');
+const env={...process.env,...saved,SMAHOPE_AUTH_URL:'http://localhost:3053',NEXT_PUBLIC_SITE_URL:'http://localhost:3053',SMAHOPE_AUTH_SECRET:randomBytes(32).toString('hex'),SMAHOPE_ADMIN_AUTH_SECRET:randomBytes(32).toString('hex'),SMAHOPE_CAPTCHA_SITE_KEY:'synthetic',SMAHOPE_CAPTCHA_SECRET_KEY:'synthetic',OPENAI_API_KEY:'isolated-provider-only',NODE_OPTIONS:'--import='+process.cwd()+'/tests/support/start-funding-provider.mjs'};
+fs.writeFileSync('/private/tmp/sma-funding-test.env',Object.entries(env).filter(([k])=>k.startsWith('SMAHOPE_')).map(([k,v])=>k+'='+v).join('\n'),{mode:0o600});
+fs.writeFileSync('/private/tmp/sma-funding-provider.json',JSON.stringify({calls:0,response:{id:'resp_isolated',status:'in_progress'}}));
+const child=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--webpack','--port','3053'],{env,stdio:'inherit'});process.on('SIGTERM',()=>child.kill());process.on('SIGINT',()=>child.kill());

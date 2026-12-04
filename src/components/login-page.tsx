@@ -28,7 +28,14 @@ export function LoginPage({admin = false, setup = false, returnTo = null,googleE
 
     try {
       const result = await (admin ? adminAuth : accountAuth).signIn.email({email:email.trim(),password},{headers:await captchaHeaders(admin?"admin_login":"login")});
-      if (result.error) {setError(result.error.message || "Unable to sign in.");return;}
+      if (result.error) {
+        const code = result.error.code as string | undefined;
+        const verificationMessage = code === 'CAPTCHA_BROWSER_ERROR'
+          ? 'Security verification could not complete in this browser. Reload the page and try again, or use another browser if it continues.'
+          : code === 'CAPTCHA_FAILED' ? 'Security verification failed. Please reload the page and try again.' : '';
+        setError(verificationMessage || result.error.message || "Unable to sign in. Please try again.");
+        return;
+      }
       const next = returnTo || new URLSearchParams(window.location.search).get("next");
       router.push(admin ? adminDestination(next) || "/admin" : accountDestination(next) || "/account");
       router.refresh();

@@ -10,9 +10,16 @@ export const CAPTCHA_ACTIONS = {
 export type CaptchaAction = typeof CAPTCHA_ACTIONS[keyof typeof CAPTCHA_ACTIONS];
 
 export async function verifyCaptcha(request: Request, action: CaptchaAction): Promise<Response | null> {
-  const fail = (status = 403) => Response.json({code:'CAPTCHA_FAILED',error:status===503
-    ? 'Security verification is temporarily unavailable. Please try again shortly.'
-    : 'Security verification failed. Please try again.'}, {status,headers:{'Cache-Control':'no-store'}});
+  const fail = (status = 403, browserError = false) => {
+    const message = browserError
+      ? 'Security verification could not complete in this browser. Reload the page and try again, or use another browser if it continues.'
+      : status === 503
+        ? 'Security verification is temporarily unavailable. Please try again shortly.'
+        : 'Security verification failed. Please try again.';
+    // Auth clients expect `message`; other site forms already consume `error`.
+    return Response.json({ code: browserError ? 'CAPTCHA_BROWSER_ERROR' : 'CAPTCHA_FAILED', error: message, message },
+      { status, headers: { 'Cache-Control': 'no-store' } });
+  };
   const secret = process.env.SMAHOPE_CAPTCHA_SECRET_KEY?.trim();
   if (!secret || !process.env.SMAHOPE_CAPTCHA_SITE_KEY?.trim()) return fail(503);
   const token = request.headers.get('x-captcha-token');
@@ -27,6 +34,8 @@ export async function verifyCaptcha(request: Request, action: CaptchaAction): Pr
     });
     if (!response.ok) return fail(503);
     const data = await response.json();
+    // A browser/network failure never authorises authentication, even if a token exists.
+    if (Array.isArray(data['error-codes']) && data['error-codes'].includes('browser-error')) return fail(503, true);
     const allowedHosts = ['smahope.org','www.smahope.org',...(process.env.NODE_ENV!=='production'?['localhost','127.0.0.1']:[])];
     const age = Date.now()-Date.parse(data.challenge_ts);
     // Reject error/over-quota responses even if Google also returns success=true.

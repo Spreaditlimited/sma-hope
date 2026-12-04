@@ -63,3 +63,14 @@ test('public CAPTCHA configuration exposes the site key only and is never cached
  const exports={};vm.runInNewContext(compile('src/app/api/captcha/config/route.ts'),{exports,Response,process:{env:{SMAHOPE_CAPTCHA_SITE_KEY:'public-key',SMAHOPE_CAPTCHA_SECRET_KEY:'private-secret'}}});
  const response=await exports.GET();assert.equal(response.headers.get('cache-control'),'no-store');assert.deepEqual(await response.json(),{siteKey:'public-key'});
 });
+
+test('browser verification failures stay blocked and expose a useful auth-client message',async()=>{
+ const captcha=verifier({fetch:async()=>Response.json(valid({success:false,'error-codes':['browser-error']}))});
+ let authenticated=0;const handler=route('src/app/api/admin-auth/[...all]/route.ts',captcha,{'@/lib/auth/server':{getAuth:()=>({handler:async()=>{authenticated++;return Response.json({ok:true});}})}});
+ const response=await handler.POST(request('/api/admin-auth/sign-in/email'));
+ assert.equal(response.status,503);assert.equal(authenticated,0);
+ const body=await response.json();assert.equal(body.code,'CAPTCHA_BROWSER_ERROR');assert.equal(body.message,body.error);assert.match(body.message,/browser/);assert.ok(!JSON.stringify(body).includes('private-secret'));
+});
+test('ordinary CAPTCHA failures expose the same message to auth clients and existing forms',async()=>{
+ const response=await verifier().verifyCaptcha(request(undefined,''),'register'),body=await response.json();assert.equal(body.message,body.error);assert.equal(body.code,'CAPTCHA_FAILED');assert.equal(response.status,403);
+});
