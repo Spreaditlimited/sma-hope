@@ -1,0 +1,2 @@
+if(process.env.NODE_ENV==='production'||process.env.SMAHOPE_AUTH_URL!=='http://localhost:3055'||!process.env.SMAHOPE_TEST_DATABASE_URL?.includes('@127.0.0.1:33327/smahope_test'))throw Error('Isolated notices fixture required');
+const original=globalThis.fetch;globalThis.fetch=async(input,init={})=>{if(String(input)==='https://www.google.com/recaptcha/api/siteverify')return Response.json({success:true,score:0.9,action:new URLSearchParams(init.body).get('response'),hostname:'localhost',challenge_ts:new Date().toISOString()});return original(input,init);};

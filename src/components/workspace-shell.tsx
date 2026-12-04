@@ -1,4 +1,5 @@
 "use client";
+import { NoticeBell } from "@/components/notices/bell";
 import learningStyles from "@/components/learning/learning.module.css";
 import { ThemePicker } from "@/components/theme-provider";
 import { BrandLogo } from "@/components/brand-logo";
@@ -10,6 +11,7 @@ import { accountAuth, adminAuth } from "@/lib/auth/client";
 type Item = { label: string; href: string; icon: IconName };
 const accountItems: Item[] = [
   { label: "Overview", href: "/account", icon: "grid" },
+  { label: "Inbox", href: "/account/inbox", icon: "mail" },
   { label: "Diagnostic access", href: "/account/diagnostics", icon: "heart" },
   { label: "Clinician network", href: "/account/clinician", icon: "people" },
   { label: "My learning", href: "/account/learn", icon: "book" },
@@ -26,6 +28,7 @@ const adminItems: Item[] = [
   { label: "Supporters", href: "/admin/donors", icon: "people" },
   { label: "Diagnostic access", href: "/admin/diagnostics", icon: "heart" },
   { label: "Funding", href: "/admin/funding", icon: "file" },
+  { label: "Notices", href: "/admin/notices", icon: "mail" },
   { label: "Learning", href: "/admin/learning", icon: "book" },
   { label: "Course feedback", href: "/admin/learning/feedback", icon: "heart" },
   { label: "Learning emails", href: "/admin/marketing", icon: "settings" },
@@ -54,7 +57,7 @@ export function WorkspaceShell({
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
   const items = (admin ? adminItems : accountItems).filter(
-    (i) => !["/admin/settings", "/admin/diagnostics", "/admin/funding"].includes(i.href) || role === "admin",
+    (i) => !["/admin/settings", "/admin/diagnostics", "/admin/funding", "/admin/notices"].includes(i.href) || role === "admin",
   );
   async function signOut() {
     setSigningOut(true);
@@ -145,6 +148,7 @@ export function WorkspaceShell({
             <strong>{title}</strong>
           </div>
           <ThemePicker />
+          {!admin && !pending && email && <NoticeBell />}
           <Link href="/" className="workspace-site-link">
             View website <span aria-hidden="true">↗</span>
           </Link>
@@ -153,12 +157,12 @@ export function WorkspaceShell({
           <div className="workspace-page-heading">
             <div>
               <p className="eyebrow">
-                {admin ? "SMA Hope / Administration" : pathname.startsWith("/account/diagnostics") || pathname.startsWith("/account/clinician") ? "SMA Hope / Diagnostic access" : pathname.startsWith("/account/learn") ? "SMA Hope / Learn with understanding" : "SMA Hope / Your support matters"}
+                {admin ? "SMA Hope / Administration" : pathname.startsWith("/account/diagnostics") || pathname.startsWith("/account/clinician") ? "SMA Hope / Diagnostic access" : pathname.startsWith("/account/learn") ? "SMA Hope / Learn with understanding" : pathname.startsWith("/account/inbox") ? "SMA Hope / Your inbox" : "SMA Hope / Your support matters"}
               </p>
               <h1>{title}</h1>
               {subtitle && <p>{subtitle}</p>}
             </div>
-            {!pathname.startsWith("/account/learn") && !pathname.startsWith("/account/diagnostics") && !pathname.startsWith("/account/clinician") && !pathname.startsWith("/admin/diagnostics") && !pathname.startsWith("/admin/funding") && <Link href={admin ? pathname === "/admin/learning" ? "/learn/understanding-sma" : "/admin/donations" : "/donate"} className="btn btn-primary">
+            {!pathname.startsWith("/account/learn") && !pathname.startsWith("/account/diagnostics") && !pathname.startsWith("/account/clinician") && !pathname.startsWith("/admin/diagnostics") && !pathname.startsWith("/admin/funding") && !pathname.startsWith("/admin/notices") && !pathname.startsWith("/account/inbox") && <Link href={admin ? pathname === "/admin/learning" ? "/learn/understanding-sma" : "/admin/donations" : "/donate"} className="btn btn-primary">
               {admin ? pathname === "/admin/learning" ? "View course" : "View donations" : "Make a donation"}
               <Icon name="arrow" size={16} />
             </Link>}
