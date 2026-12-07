@@ -2,5 +2,5 @@
 @media(max-width:900px){.entry{display:block}.entry a{margin-top:16px}.moduleBar{align-items:stretch;flex-direction:column;gap:22px}.moduleBar label{max-width:none}.moduleBar>div{max-width:570px}.workspace{grid-template-columns:1fr!important}.workspace aside{position:static}.lessonList{display:grid;grid-template-columns:1fr 1fr}.lessonList button{height:100%;margin:0!important}.workspace aside>div{padding:24px}.moduleCheckLink{margin-bottom:24px}.studied{display:block}.studied p{margin-top:14px}.courseTop{align-items:start}.reviewBanner{padding:22px}.workspace article{scroll-margin-top:24px}}
 @media(max-width:540px){.lessonList{grid-template-columns:1fr}.courseTop{flex-direction:column;gap:16px}.moduleBar{margin-bottom:26px}.entry,.intro{padding:25px 22px}.reviewForm select{font-size:16px}.reviewForm button{width:100%}.badge{font-size:12px}}
 
-.moduleBar>div:first-child{flex:1;max-width:570px}.course .workspace aside h2{display:block}.reviewForm>div{max-width:500px}.reviewForm :global(.book-marketplace-trigger),.moduleBar :global(.book-marketplace-trigger){background:var(--surface);color:var(--text)}
-@media(max-width:900px){.moduleBar>div:first-child{max-width:none}}
+.moduleBar>div:first-child{flex:0 1 auto;width:100%;max-width:380px}.course .workspace aside h2{display:block}.reviewForm>div{max-width:500px}.reviewForm :global(.book-marketplace-trigger),.moduleBar :global(.book-marketplace-trigger){background:var(--surface);color:var(--text)}
+@media(max-width:900px){.moduleBar>div:first-child{max-width:380px}}

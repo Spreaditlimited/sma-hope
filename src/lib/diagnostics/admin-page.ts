@@ -7,7 +7,11 @@ export async function diagnosticPageAdmin(path: string) {
     try {
         return await requireAdminUser(new Request(authOrigin() + path, { headers: await headers() }), ['admin']);
     }
-    catch {
+    catch (error) {
+        if(error instanceof Error && error.message === "Forbidden") {
+            const admin=await requireAdminUser(new Request(authOrigin()+"/api/admin/me",{headers:await headers()}));
+            redirect(admin.home);
+        }
         redirect('/admin/login?next=' + encodeURIComponent(path));
     }
 }

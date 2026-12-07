@@ -37,7 +37,7 @@ function LearnerProgress({id,onClose}:{id:string;onClose:()=>void}) {
 }
 
 export default function LearningAdmin() {
-  const {loading,email,role}=useAdminSession();
+  const {loading,email,role,sections}=useAdminSession();
   const [period,setPeriod]=useState('all'),[month,setMonth]=useState(currentMonth),[search,setSearch]=useState(''),[term,setTerm]=useState(''),[status,setStatus]=useState('all'),[page,setPage]=useState(1),[refresh,setRefresh]=useState(0);
   const [loaded,setLoaded]=useState<{key:string;data:LearningOverview}|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[saving,setSaving]=useState(false),[selected,setSelected]=useState<string|null>(null);
   const cohort=period==='all'?'all':month;
@@ -62,7 +62,7 @@ export default function LearningAdmin() {
     finally{setSaving(false);}
   }
   return <AdminShell title="Learning overview" subtitle="See who you reach, how they progress and where they need support." email={email} role={role}>
-    <div className={styles.page} aria-busy={pending&&!error}>{role==='admin'&&<p><Link href="/admin/learning/clinicians" className="text-link">Manage the clinician course and private reviews</Link></p>}
+    <div className={styles.page} aria-busy={pending&&!error}>{role==='admin'&&sections.includes('clinician_learning')&&<p><Link href="/admin/learning/clinicians" className="text-link">Manage the clinician course and private reviews</Link></p>}
       <div className={styles.toolbar}><div className={styles.period}><label>Enrolment period<select value={period} onChange={e=>{setPeriod(e.target.value);filterChange();}}><option value="all">All time</option><option value="month">Choose a month</option></select></label>{period==='month'&&<label>Joined in<input type="month" value={month} required min="2020-01" max="2099-12" onChange={e=>{if(e.target.value){setMonth(e.target.value);filterChange();}}}/></label>}</div><div className={styles.toolbarActions}><button type="button" className="text-link" onClick={reload} disabled={pending&&!error}>{pending&&!error?'Refreshing…':'Refresh ↻'}</button><a className={`btn btn-secondary ${styles.export}`} href={`/api/admin/learning?month=${cohort}&format=csv`}>Export anonymous report ↓</a></div></div>
       <p className={styles.scope}>Figures cover {displayCohort==='all'?'all enrolled learners':'learners who joined in '+new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(displayCohort+'-01T00:00:00Z'))}. Progress is shown as it stands now. Search and status filters apply only to the learner list.</p>
       {error&&<div className={styles.error} role="alert">{error}{data?' Showing the last successfully loaded report.':''} <button className="text-link" onClick={reload}>Retry</button></div>}

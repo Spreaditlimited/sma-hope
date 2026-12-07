@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/icon";
 import { accountAuth, adminAuth } from "@/lib/auth/client";
+import { canAccessAdminPath, type AdminSection } from "@/lib/admin/permissions";
 type Item = { label: string; href: string; icon: IconName };
 const accountItems: Item[] = [
   { label: "Overview", href: "/account", icon: "grid" },
@@ -36,6 +37,7 @@ const adminItems: Item[] = [
   { label: "Learning emails", href: "/admin/marketing", icon: "settings" },
   { label: "Content library", href: "/admin/content", icon: "book" },
   { label: "Settings", href: "/admin/settings", icon: "settings" },
+  { label: "Administrators", href: "/admin/access", icon: "people" },
 ];
 export function WorkspaceShell({
   title,
@@ -44,6 +46,8 @@ export function WorkspaceShell({
   role,
   children,
   pending = false,
+  adminSections = [],
+  fullAdmin = false,
 }: {
   title: string;
   subtitle?: string;
@@ -51,6 +55,8 @@ export function WorkspaceShell({
   role?: string;
   children: React.ReactNode;
   pending?: boolean;
+  adminSections?: AdminSection[];
+  fullAdmin?: boolean;
 }) {
   const admin = role !== undefined;
   const pathname = usePathname();
@@ -58,8 +64,8 @@ export function WorkspaceShell({
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
-  const items = (admin ? adminItems : accountItems).filter(i=>i.href!=="/account/clinician/learning"||pathname.startsWith("/account/clinician/learning")).filter(
-    (i) => !["/admin/settings", "/admin/diagnostics", "/admin/funding", "/admin/notices", "/admin/learning/clinicians"].includes(i.href) || role === "admin",
+  const items = (admin ? adminItems : accountItems).filter(i=>
+    admin ? canAccessAdminPath(i.href,adminSections,fullAdmin) : i.href!=="/account/clinician/learning"||pathname.startsWith("/account/clinician/learning")
   );
   async function signOut() {
     setSigningOut(true);
@@ -164,7 +170,7 @@ export function WorkspaceShell({
               <h1>{title}</h1>
               {subtitle && <p>{subtitle}</p>}
             </div>
-            {!pathname.startsWith("/account/learn") && !pathname.startsWith("/account/diagnostics") && !pathname.startsWith("/account/clinician") && !pathname.startsWith("/admin/diagnostics") && !pathname.startsWith("/admin/learning/clinicians") && !pathname.startsWith("/admin/funding") && !pathname.startsWith("/admin/notices") && !pathname.startsWith("/account/inbox") && <Link href={admin ? pathname === "/admin/learning" ? "/learn/understanding-sma" : "/admin/donations" : "/donate"} className="btn btn-primary">
+            {(!admin || (adminSections.includes("donations") && !pathname.startsWith("/admin/access"))) && !pathname.startsWith("/account/learn") && !pathname.startsWith("/account/diagnostics") && !pathname.startsWith("/account/clinician") && !pathname.startsWith("/admin/diagnostics") && !pathname.startsWith("/admin/learning/clinicians") && !pathname.startsWith("/admin/funding") && !pathname.startsWith("/admin/notices") && !pathname.startsWith("/account/inbox") && <Link href={admin ? pathname === "/admin/learning" ? "/learn/understanding-sma" : "/admin/donations" : "/donate"} className="btn btn-primary">
               {admin ? pathname === "/admin/learning" ? "View course" : "View donations" : "Make a donation"}
               <Icon name="arrow" size={16} />
             </Link>}

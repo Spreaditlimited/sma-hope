@@ -5,5 +5,5 @@ export function accountDestination(value:unknown):string|null {
  return typeof value==='string'&&(accountPages.includes(value)||new RegExp('^/account/inbox/'+uuid+'$').test(value)||new RegExp('^/account/diagnostics/'+uuid+'(?:\\?request='+uuid+')?$').test(value))?value:null;
 }
 export function adminDestination(value:unknown):string|null {
- return typeof value==='string'&&(['/admin','/admin/diagnostics','/admin/notices','/admin/funding','/admin/learning/clinicians','/admin/learning/clinicians/preview'].includes(value)||new RegExp('^/admin/diagnostics/'+uuid+'(?:\\?request='+uuid+')?$').test(value))?value:null;
+ return typeof value==='string'&&(['/admin','/admin/access','/admin/donations','/admin/support-items','/admin/book-orders','/admin/donors','/admin/learning','/admin/learning/feedback','/admin/marketing','/admin/content','/admin/settings','/admin/diagnostics','/admin/notices','/admin/funding','/admin/learning/clinicians','/admin/learning/clinicians/preview'].includes(value)||new RegExp('^/admin/diagnostics/'+uuid+'(?:\\?request='+uuid+')?$').test(value))?value:null;
 }

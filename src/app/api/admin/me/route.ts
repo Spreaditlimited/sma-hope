@@ -4,7 +4,7 @@ import { requireAdminUser } from "@/lib/admin/server";
 export async function GET(request: Request) {
   try {
     const auth = await requireAdminUser(request, ["admin", "ops"]);
-    return NextResponse.json({ ok: true, email: auth.email, role: auth.role });
+    return NextResponse.json({ ok: true, ...auth });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unauthorized";
     const status = message === "Forbidden" ? 403 : 401;

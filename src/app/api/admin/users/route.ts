@@ -1,52 +1,22 @@
-
 import { NextResponse } from "next/server";
-import { ensureIdentity, sendSetupLink } from "@/lib/auth/provision";
-import { requireAdminUser } from "@/lib/admin/server";
-
-import { getDatabase } from "@/lib/database/store";
-
-type CreatePayload = {
-  email?: string;
-  role?: "admin" | "ops";
-};
-
-
-export async function GET(request: Request) {
-  try {
-    await requireAdminUser(request, ["admin", "ops"]);
-    const admin = getDatabase();
-    const result = await admin
-      .from("admin_users")
-      .select("id, email, role, active, created_at")
-      .order("created_at", { ascending: false });
-    if (result.error) throw new Error(result.error.message);
-    return NextResponse.json({ ok: true, rows: result.data || [] });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to load admin users.";
-    const status = message === "Forbidden" ? 403 : message === "Unauthorized" ? 401 : 500;
-    return NextResponse.json({ ok: false, error: message }, { status });
-  }
+import { requireFullAdmin } from "@/lib/admin/server";
+import { AccessError,adminDirectory,createAdministrator,updateAdministrator,deliverSetup } from "@/lib/admin/access-service";
+function failure(error:unknown) {
+ const message=error instanceof Error?error.message:"Unable to manage administrators.";
+ const status=error instanceof AccessError?error.status:message==="Unauthorized"?401:message==="Forbidden"?403: /^(Choose|Select)/.test(message)?400:500;
+ return NextResponse.json({ok:false,error:status===500?"Unable to manage administrators. Please try again.":message},{status});
 }
-
-export async function POST(request: Request) {
-  try {
-    await requireAdminUser(request, ["admin"]);
-    const payload = (await request.json().catch(() => null)) as CreatePayload | null;
-    const email = String(payload?.email || "").trim().toLowerCase();
-    const role = payload?.role === "admin" ? "admin" : "ops";
-    if (!email || !email.includes("@")) {
-      return NextResponse.json({ ok: false, error: "Valid email is required." }, { status: 400 });
-    }
-
-    const admin = getDatabase();
-    const identity = await ensureIdentity(email,email,"administrator");
-    const upsertResult = await admin.from("admin_users").upsert({email,auth_user_id:identity.id,role,active:true},{onConflict:"email"}).select("id,email,role,active").single();
-    if (upsertResult.error) throw new Error(upsertResult.error.message);
-    await sendSetupLink(email,"administrator");
-    return NextResponse.json({ ok: true, row: upsertResult.data });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to create admin user.";
-    const status = message === "Forbidden" ? 403 : message === "Unauthorized" ? 401 : 500;
-    return NextResponse.json({ ok: false, error: message }, { status });
-  }
+export async function GET(request:Request) {
+ try {await requireFullAdmin(request);return NextResponse.json({ok:true,...await adminDirectory()},{headers:{'Cache-Control':'no-store'}});}catch(error){return failure(error);}
+}
+export async function POST(request:Request) {
+ try {
+  const actor=await requireFullAdmin(request);
+  const input=await request.json().catch(()=>null);
+  if(!input||typeof input!=="object"||Array.isArray(input))throw new AccessError('Invalid account request.');
+  if(input.action==='create')return NextResponse.json({ok:true,...await createAdministrator(actor.userId,input)},{status:201});
+  if(input.action==='update')return NextResponse.json({ok:true,...await updateAdministrator(actor.userId,input)});
+  if(input.action==='send_setup')return NextResponse.json({ok:true,sent:await deliverSetup(actor.userId,String(input.id||''))});
+  throw new AccessError('Choose a valid account action.');
+ }catch(error){return failure(error);}
 }
