@@ -1,0 +1,4 @@
+import {ClinicalLearningError} from './server';
+export const clinicalJson=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
+export function clinicalFailure(e:unknown){const m=e instanceof Error?e.message:'';const status=e instanceof ClinicalLearningError?e.status:m==='Unauthorized'?401:m==='Forbidden'?403:m==='Too many attempts'?429:/answer every question/.test(m)?400:503;return clinicalJson({error:status===503?'Clinician learning is temporarily unavailable. Please try again.':m},status);}
+export async function clinicalBody(r:Request){const s=await r.text();if(s.length>12000)throw new ClinicalLearningError('Request is too large.');try{const b=JSON.parse(s);if(!b||typeof b!=='object'||Array.isArray(b))throw Error();return b as Record<string,unknown>;}catch{throw new ClinicalLearningError('Invalid request.');}}

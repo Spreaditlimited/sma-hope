@@ -1,0 +1,982 @@
+[
+  {
+    "slug": "m01-l01",
+    "module": 1,
+    "number": 1,
+    "title": "What is SMA?",
+    "summary": "Describe 5q SMA as a genetic disorder affecting lower motor neurons.",
+    "duration": 153.6,
+    "uid": "9e33158eb6ebaceda0d0d39323644915",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/9e33158eb6ebaceda0d0d39323644915/manifest/video.m3u8",
+    "captionSHA256": "b4e1f5f24557113b98c7eb2eadb4749c4187c1fd25ff54e23b0bb966641a1c72",
+    "sourceSHA256": "4a8a73b81ec07d488126e437eabf4083fdd5bb2ce189d1181b274422614495a2",
+    "transcript": "Before a muscle moves, a motor neuron must activate it. In spinal muscular atrophy, these nerve cells are progressively lost. Understanding this connection is the first step towards recognising SMA.\n\nSMA stands for spinal muscular atrophy. This course focuses on the common genetic form, called 5q SMA. It can present in infancy, childhood, or later in life.\n\nLower motor neurons in the spinal cord and brainstem send signals to skeletal muscles. When these neurons degenerate, fewer muscle fibres receive effective nerve input. The result is muscle weakness and wasting. This is a motor neuron disorder, rather than a primary muscle disease.\n\nThe underlying problem involves the SMN1 gene. Changes affecting both copies lead to insufficient functional survival motor neuron protein, or SMN protein. Motor neurons are particularly vulnerable. We will explain SMN1 and SMN2 in the next video.\n\nThe typical pattern is symmetrical weakness, often greater around the shoulders and hips than in the hands and feet. An infant may have poor head control, low muscle tone, and reduced or absent tendon reflexes. Other conditions can produce similar findings.\n\nDepending on severity, weakness can also affect breathing, coughing, feeding, and swallowing. These problems need active assessment. A child may remain alert and socially engaged despite profound physical weakness; that should not reassure us that muscle function is normal.\n\nClinical findings raise suspicion; appropriate genetic testing confirms 5q SMA. Do not simply wait for a child to catch up when weakness or loss of motor skills is evident. Arrange prompt specialist assessment. Serious breathing difficulty needs immediate emergency care.\n\nDisease-modifying treatments have changed what is possible, and earlier treatment generally offers better outcomes. Respiratory support, nutrition, rehabilitation, and coordinated care remain essential. Treatment access may vary, but appropriate assessment and supportive care still matter.\n\nRemember the connection: motor neuron loss leads to muscle weakness. Recognise the pattern, act on concerns, and help the family reach the right care. Next: the genes and protein behind SMA.",
+    "sources": [
+      {
+        "title": "GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Schroth et al. (2024). Spinal Muscular Atrophy Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Cure SMA: Clinical Resources and linked standards of care",
+        "url": "https://www.curesma.org/clinical-resources/"
+      },
+      {
+        "title": "Cure SMA SMArt Moves: Healthcare Professionals",
+        "url": "https://smartmoves.curesma.org/healthcare-professionals/"
+      },
+      {
+        "title": "Schroth et al. Spinal Muscular Atrophy Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11464225/"
+      }
+    ]
+  },
+  {
+    "slug": "m01-l02",
+    "module": 1,
+    "number": 2,
+    "title": "SMN1, SMN2 and the SMN protein",
+    "summary": "Distinguish genes from the protein they help produce.",
+    "duration": 113.83333333333333,
+    "uid": "49a2d9fd7bfc68e67638b6b5611199cb",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/49a2d9fd7bfc68e67638b6b5611199cb/manifest/video.m3u8",
+    "captionSHA256": "f7ba8971b8f1d43b08514328975e5322f88aebea23a17ac6b3748070fae68832",
+    "sourceSHA256": "ee73341e5f545c65debd9daa43d15f63b077b845d35e80bacf67ce6e9f5e8140",
+    "transcript": "SMN1. SMN2. SMN protein. These names sound similar, but they do not mean the same thing. Separating them makes the biology of 5q SMA much easier to understand.\n\nA gene is a section of D N A containing biological instructions. SMN1 is normally the main source of full-length survival motor neuron protein. That protein has important roles in cells, including the motor neurons that activate muscles.\n\nIn 5q SMA, disease-causing changes affect both copies of SMN1. Often, the relevant gene region is missing. In some people, a different sequence change disrupts its function. The result is too little functional SMN protein.\n\nSMN2 is a closely related gene. A small sequence difference changes how most of its R N A messages are processed. A segment called exon seven is usually left out, so most messages do not produce stable, full-length protein. Some do.\n\nMore SMN2 copies often mean more functional protein and a milder course. But copy number does not reliably predict an individual child's abilities or future. Other biological factors, treatment, and the clinical picture also matter.\n\nFor clinicians, SMN1 results help establish the genetic diagnosis. SMN2 copy number informs specialist planning. It must not become a reason to dismiss clear weakness, delay referral, or give a family a fixed prediction.\n\nRemember: SMN1 is the main source, SMN2 provides a limited additional source, and SMN protein is the product the body needs. Next, we will look at how SMA is inherited.",
+    "sources": [
+      {
+        "title": "GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "NHS Genomics Education: Spinal muscular atrophy",
+        "url": "https://www.genomicseducation.hee.nhs.uk/genotes/knowledge-hub/spinal-muscular-atrophy/"
+      },
+      {
+        "title": "Cure SMA: Genetics",
+        "url": "https://www.curesma.org/genetics/"
+      },
+      {
+        "title": "Monani et al. (1999). A single nucleotide difference that alters splicing patterns distinguishes the SMA gene SMN1 from the copy gene SMN2",
+        "url": "https://doi.org/10.1093/hmg/8.7.1177"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Schroth et al. SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200374"
+      }
+    ]
+  },
+  {
+    "slug": "m01-l03",
+    "module": 1,
+    "number": 3,
+    "title": "How SMA is inherited",
+    "summary": "Explain the usual autosomal recessive inheritance pattern.",
+    "duration": 104.43333333333334,
+    "uid": "876d11524e3585ad96f7c403e70c471c",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/876d11524e3585ad96f7c403e70c471c/manifest/video.m3u8",
+    "captionSHA256": "46a114cdbd694a2584252fa5e9d49843c005861fcdb1c19d329f1a6c281e6408",
+    "sourceSHA256": "304835d253952a253782460d293cdc20c2e968c0f1809d883f1104e1886df781",
+    "transcript": "A family may have no known history of SMA and still have an affected child. Understanding recessive inheritance helps us explain why this can happen, without blaming either parent.\n\nIn the usual carrier arrangement, one chromosome carries a working SMN1 copy and the other carries a disease-causing change or deletion. A carrier generally has enough functional protein and does not have SMA.\n\nFive-q SMA usually follows an autosomal recessive pattern. When both biological parents are carriers, a child may inherit the disease-causing version from both. The condition can affect children of any sex.\n\nFor each pregnancy in this situation, there is a twenty-five percent chance of a child with SMA, a fifty percent chance of an unaffected carrier, and a twenty-five percent chance of a child who is neither affected nor a carrier.\n\nThese probabilities apply again to every pregnancy. Having one affected child does not use up the risk. Four children are not guaranteed to follow a one, two, one pattern. The diagram shows possible outcomes, not a prediction for a family.\n\nThere are exceptions and testing limitations. Silent carriers can be missed by copy-number testing alone, and a new genetic change can occasionally occur. Refer a family with an affected child for appropriate genetic assessment, even if an earlier carrier screen was reassuring.\n\nGive the family clear information and access to genetic counselling. Their choices should be informed and voluntary. We will return to carrier testing in detail later. Next: how SMA affects different functions of the body.",
+    "sources": [
+      {
+        "title": "GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "NHS Genomics Education: Spinal muscular atrophy",
+        "url": "https://www.genomicseducation.hee.nhs.uk/genotes/knowledge-hub/spinal-muscular-atrophy/"
+      },
+      {
+        "title": "Cure SMA: Genetics",
+        "url": "https://www.curesma.org/genetics/"
+      },
+      {
+        "title": "Milligan et al. (2022). Recommendations for Interpreting and Reporting Silent Carrier and Disease-Modifying Variants in SMA Testing Workflows",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9498682/"
+      }
+    ]
+  },
+  {
+    "slug": "m01-l04",
+    "module": 1,
+    "number": 4,
+    "title": "How SMA affects the body",
+    "summary": "Identify respiratory and feeding needs beyond limb weakness.",
+    "duration": 118.83333333333333,
+    "uid": "f4b7103c291241f528f58416c02f1f91",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/f4b7103c291241f528f58416c02f1f91/manifest/video.m3u8",
+    "captionSHA256": "79bf47f33d196d6eb95d7696ff781cd30e4b0c04752e905d7f1296bc8082bbf8",
+    "sourceSHA256": "8119acf6ce0696e8deeecd9f1539ebb87f2609599939a0607490208cd8f8d2a7",
+    "transcript": "SMA is often recognised through movement difficulties. But a useful clinical assessment asks a wider question: which functions are affected, and what support does this particular person need?\n\nWeakness can affect head control, sitting, standing, or walking. The pattern depends on disease severity, age, and treatment history. Joint tightness, spinal curvature, and positioning needs may also require assessment. Do not assume everyone with SMA has the same abilities.\n\nRespiratory muscle weakness can reduce the effectiveness of breathing and coughing. A respiratory infection may become more difficult to manage when secretions cannot be cleared. Ask about sleep, breathing effort, cough strength, and previous chest illnesses.\n\nWeakness may affect sucking, chewing, or swallowing. Long or tiring meals, choking, poor weight gain, or recurrent respiratory problems warrant careful assessment. Feeding support must be individualised with the appropriate clinical team. A feeding tube is not automatically required for every person.\n\nThe assessment should also address comfort, communication, learning, independence, and participation in family and school life. Physical weakness does not establish a child's level of understanding. Listen to the child and family about what they can do and what matters to them.\n\nThese needs overlap. Feeding, respiratory health, posture, and fatigue can affect one another. Coordinated input from neurology, respiratory care, nutrition, and rehabilitation helps the team plan for the whole person, rather than treating each issue in isolation.\n\nThe key is not to expect every complication. It is to ask systematically, recognise concerns, and arrange the right assessment. Serious breathing difficulty needs immediate care. Next: why the story of SMA has changed.",
+    "sources": [
+      {
+        "title": "GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Schroth et al. SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200374"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Cure SMA: Breathing Risks and Care",
+        "url": "https://www.curesma.org/breathing/"
+      },
+      {
+        "title": "Cure SMA: Nutrition",
+        "url": "https://www.curesma.org/nutrition/"
+      },
+      {
+        "title": "Cure SMA SMArt Moves: Healthcare Professionals",
+        "url": "https://smartmoves.curesma.org/healthcare-professionals/"
+      }
+    ]
+  },
+  {
+    "slug": "m01-l05",
+    "module": 1,
+    "number": 5,
+    "title": "SMA today",
+    "summary": "Distinguish historical untreated patterns from contemporary treated outcomes.",
+    "duration": 114.7,
+    "uid": "88f5d9c259f63a03cef16728000f3020",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/88f5d9c259f63a03cef16728000f3020/manifest/video.m3u8",
+    "captionSHA256": "2e8b33ef21636dcd144873828a9b3e4724c82518c90326bc02554f1b6a7fe1ca",
+    "sourceSHA256": "72f88211a6c694283a7c865555c74c794578a1b3d2a8af8491ae203814e51596",
+    "transcript": "What we expect from SMA today is different from the untreated natural history described in older textbooks. Disease-modifying treatments have changed outcomes, especially when treatment starts early. That changes how we should recognise, describe, and discuss the condition.\n\nHistorical type labels describe age at onset and the highest motor milestone achieved without treatment. They remain useful context, but may not capture the course of a child treated early. Describe current abilities, support needs, and treatment history as well.\n\nMotor neuron loss makes timing important. Earlier diagnosis allows specialist teams to consider available treatment and supportive care sooner. Do not wait for every classic sign to appear before referring a child whose clinical pattern raises concern.\n\nOptions, eligibility, monitoring, and access vary between countries and patients. A specialist team should explain likely benefits, risks, and practical demands. Avoid promising a cure or a particular milestone. Some treatment benefits may involve preserving function rather than gaining a new skill.\n\nRespiratory and nutritional assessment, rehabilitation, and coordinated follow-up continue to matter. Families should understand both the opportunities treatment creates and the support that may still be needed. Plans should reflect the person's goals and be reviewed over time.\n\nImagine a child who remains socially engaged but is losing a movement skill. A reassuring interaction does not cancel the motor concern. Document the change, assess urgency, and arrange the appropriate specialist review. This is an illustrative teaching case.\n\nWe now have the biological foundation. In the next module, we will turn that knowledge into practical recognition: what to look for, what to ask, and when to escalate.",
+    "sources": [
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Schroth et al. SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200374"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Cure SMA SMArt Moves: Healthcare Professionals",
+        "url": "https://smartmoves.curesma.org/healthcare-professionals/"
+      }
+    ]
+  },
+  {
+    "slug": "m02-l01",
+    "module": 2,
+    "number": 1,
+    "title": "Weakness, low tone and head control",
+    "summary": "Distinguish hypotonia from weakness.",
+    "duration": 96.93333333333334,
+    "uid": "64759c1a881b86751d53a9a98919535a",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/64759c1a881b86751d53a9a98919535a/manifest/video.m3u8",
+    "captionSHA256": "d8147da51e6f9c545a0722951e2da28ffc60f9237728adec678e409c623d1087",
+    "sourceSHA256": "bfeef0867d6213f8f295a8336e03a3f919b80ec420a0018bfb7616afeeb1a857",
+    "transcript": "A parent describes a baby as floppy. That is an important observation, but it is not a diagnosis. For the clinician, two related questions are useful: is muscle tone reduced, and is the baby also weak?\n\nHypotonia means reduced resistance to passive movement. Weakness means reduced ability to generate force. They can occur together, but they are not interchangeable. Observe spontaneous movement and the ability to move against gravity, alongside a careful examination.\n\nIn a baby with possible SMA, poor head control, reduced movement against gravity, and symmetrical weakness can form a concerning pattern. Reduced tendon reflexes may support the concern. Interpret each finding in the context of age and the full assessment.\n\nA socially responsive baby can still have serious motor weakness. Ask the parent what movements have changed. Has the baby become less able to lift the arms or legs? Are feeds more tiring? Look beyond a reassuring interaction.\n\nNew floppiness, a rapidly worsening condition, breathing difficulty, or feeding compromise requires urgent clinical evaluation. Persistent floppiness with clear weakness also needs prompt specialist assessment. Do not wait for every classical SMA sign to appear.\n\nRecognising possible SMA starts with a pattern, not one isolated sign. Record the findings and arrange the appropriate next step. Next, we will distinguish a delayed skill from a skill that has been lost.",
+    "sources": [
+      {
+        "title": "GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Cure SMA SMArt Moves: Healthcare Professionals",
+        "url": "https://smartmoves.curesma.org/healthcare-professionals/"
+      },
+      {
+        "title": "NICE NG127: Suspected neurological conditions \u2014 children under 16",
+        "url": "https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-children-aged-under-16"
+      },
+      {
+        "title": "Noritz and Murphy (2013). Motor Delays: Early Identification and Evaluation",
+        "url": "https://publications.aap.org/pediatrics/article/131/6/e2016/31072/Motor-Delays-Early-Identification-and-Evaluation"
+      }
+    ]
+  },
+  {
+    "slug": "m02-l02",
+    "module": 2,
+    "number": 2,
+    "title": "Delay, regression and the developmental history",
+    "summary": "Distinguish delayed acquisition from loss of a motor skill.",
+    "duration": 97.76666666666667,
+    "uid": "2bb14947b578ed8d491242a654f0a8ef",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/2bb14947b578ed8d491242a654f0a8ef/manifest/video.m3u8",
+    "captionSHA256": "e773185c8f52e8b0a8ff5554d80990815541c354849f8c66665611f81b5b30a1",
+    "sourceSHA256": "c101b4626ecea35655dcc4d0bb8f5ee8ed00239a8e6173df2bd2e8a1abd8563e",
+    "transcript": "A child has not reached a movement milestone. Another child used to perform a skill and can no longer do it. Both need attention, but these histories are different. Distinguish delayed acquisition from regression.\n\nAsk what the child could do, when the skill appeared, and what they can do now. A description such as stopped lifting the head is more useful than simply writing developmental delay. Clarify whether illness, fatigue, pain, or fewer opportunities affected the observation.\n\nParents may notice a weaker kick, increasing difficulty sitting, or less movement during dressing before they have the words to explain it. Short family videos can help describe change when shared with consent. They support the history; they do not replace examination.\n\nMotor regression should lead to appropriate specialist evaluation. Consider SMA when the pattern suggests a neuromuscular disorder, but keep the differential diagnosis open. New or rapidly progressive weakness, especially with breathing or feeding problems, needs urgent assessment.\n\nRecord the current abilities, the previous abilities, the time course, and associated symptoms. Avoid repeated reassurance without a plan when weakness or regression is evident. Explain the referral and how the family should seek help if the child worsens.\n\nThe aim is not to diagnose SMA from a milestone chart. It is to identify a concern that deserves assessment and communicate it clearly. Next: breathing and feeding warning signs.",
+    "sources": [
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "NICE NG127: Suspected neurological conditions \u2014 children under 16",
+        "url": "https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-children-aged-under-16"
+      },
+      {
+        "title": "Noritz and Murphy (2013). Motor Delays: Early Identification and Evaluation",
+        "url": "https://publications.aap.org/pediatrics/article/131/6/e2016/31072/Motor-Delays-Early-Identification-and-Evaluation"
+      },
+      {
+        "title": "American Academy of Pediatrics: Developmental Surveillance and Screening",
+        "url": "https://www.aap.org/en/patient-care/developmental-surveillance-and-screening-patient-care/"
+      }
+    ]
+  },
+  {
+    "slug": "m02-l03",
+    "module": 2,
+    "number": 3,
+    "title": "Breathing and feeding warning signs",
+    "summary": "Recognise respiratory and feeding concerns that may accompany neuromuscular weakness.",
+    "duration": 95.63333333333333,
+    "uid": "adcafee6f9eeddfa3cc5a3011ed5cd00",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/adcafee6f9eeddfa3cc5a3011ed5cd00/manifest/video.m3u8",
+    "captionSHA256": "2d264ec0188844ec91d6ba628cd64a3e0d0b5b8925447f1bbc105a39b91fc362",
+    "sourceSHA256": "38c6b56bacf9df6df217050bc2b69f0193c727f2d72e172bccd217934113c800",
+    "transcript": "In a child with weakness, ask specifically about breathing, coughing, and feeding. Families may describe these as separate problems, although they can be part of the same pattern of muscle weakness.\n\nA weak cough can make clearing secretions difficult. Ask about recurrent chest infections, changes in breathing effort, and problems during sleep. A child may need specialist assessment of respiratory function even when a brief daytime observation seems reassuring.\n\nAsk about tiring during feeds, prolonged meals, choking, coughing with feeding, and growth. These findings do not establish SMA, but they may indicate an important feeding or swallowing problem that needs assessment.\n\nSevere breathing difficulty, pauses in breathing, blue discolouration, or marked deterioration requires emergency care. If the child cannot feed safely or is becoming dehydrated, assess urgency immediately. Do not delay emergency evaluation to complete an online report or wait for a genetic result.\n\nFor a stable child with continuing concerns, arrange the appropriate paediatric or specialist review and document what the family should watch for. Respiratory and feeding assessments may need to proceed alongside investigation of the underlying weakness.\n\nA child's immediate clinical needs come first. Recognise the warning signs, escalate appropriately, and keep the neuromuscular concern visible in the referral. Next, we will consider possible SMA in an older child.",
+    "sources": [
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Cure SMA: Breathing Risks and Care",
+        "url": "https://www.curesma.org/breathing/"
+      },
+      {
+        "title": "Cure SMA: Nutrition",
+        "url": "https://www.curesma.org/nutrition/"
+      },
+      {
+        "title": "NICE NG127: Suspected neurological conditions \u2014 children under 16",
+        "url": "https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-children-aged-under-16"
+      }
+    ]
+  },
+  {
+    "slug": "m02-l04",
+    "module": 2,
+    "number": 4,
+    "title": "Recognition in an older child",
+    "summary": "Recognise later presentations of proximal weakness.",
+    "duration": 93.2,
+    "uid": "0567728cbc58821db7ecac9f3fd0f622",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/0567728cbc58821db7ecac9f3fd0f622/manifest/video.m3u8",
+    "captionSHA256": "a1b41d66c6288606bea820c62b67869e877e64750f811d93948f49836346fdaf",
+    "sourceSHA256": "ba7b1441eaf897d8ee0dec2b2d9376189bd48e99c89ef57b56fc6bbf14f25096",
+    "transcript": "A child who has learned to walk can still develop SMA symptoms later. Recognition should not be limited to the image of a very floppy infant. Ask how everyday movement is changing.\n\nParents may report increasing difficulty running, climbing stairs, or getting up from the floor. Falls, fatigue, or loss of a previously easy activity can be useful clues. Ask whether the pattern is persistent, progressive, and similar on both sides.\n\nSeveral neuromuscular and other conditions can cause these difficulties. A child using the hands to help rise from the floor needs assessment, not an automatic label of SMA. Examination and appropriate investigation help distinguish the causes.\n\nDo not dismiss repeated difficulty as laziness or poor motivation. Ask the child and caregiver for examples, consider pain and other explanations, and document the motor findings. The child's participation and concerns should be part of the conversation.\n\nDescribe the onset, progression, current abilities, examination findings, and any family history. Motor regression or progressive weakness deserves appropriate specialist assessment. Sudden or rapidly worsening weakness requires urgent evaluation through the local clinical pathway.\n\nYou have now considered weakness across ages, the developmental history, and respiratory or feeding concerns. In the next module, we will turn these observations into a focused clinical assessment and a useful referral.",
+    "sources": [
+      {
+        "title": "GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Cure SMA SMArt Moves: Healthcare Professionals",
+        "url": "https://smartmoves.curesma.org/healthcare-professionals/"
+      },
+      {
+        "title": "NICE NG127: Suspected neurological conditions \u2014 children under 16",
+        "url": "https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-children-aged-under-16"
+      },
+      {
+        "title": "Noritz and Murphy (2013). Motor Delays: Early Identification and Evaluation",
+        "url": "https://publications.aap.org/pediatrics/article/131/6/e2016/31072/Motor-Delays-Early-Identification-and-Evaluation"
+      }
+    ]
+  },
+  {
+    "slug": "m03-l01",
+    "module": 3,
+    "number": 1,
+    "title": "Taking a focused history",
+    "summary": "Establish onset and progression.",
+    "duration": 96.93333333333334,
+    "uid": "a30f6c6a396fb5c7fd639cd4c7bd47e7",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/a30f6c6a396fb5c7fd639cd4c7bd47e7/manifest/video.m3u8",
+    "captionSHA256": "0b4208d5809a6133287b0b20e4074f6aa9a4b2f41ccb52b69f2672d0f12ede14",
+    "sourceSHA256": "86c22bc748e5c0deca5427f7089450ea899f745f40e6d133beaef69a0fc54905",
+    "transcript": "A useful history turns a general concern into a clear clinical story. Ask the caregiver what first worried them, when it began, and whether the child is gaining skills, staying the same, or losing abilities.\n\nAsk about head control, sitting, rising, walking, and movement during play or dressing, as appropriate for age. Establish what the child could previously do. Concrete examples help distinguish progressive weakness from a single difficult task.\n\nExplore cough, chest infections, sleep, feeding effort, choking, and growth. Record illness around the time of deterioration and any need for respiratory or feeding support. Current breathing or feeding compromise may change the urgency of the assessment.\n\nAsk about pregnancy and birth, earlier hospital admissions, relatives with weakness, and unexplained childhood deaths. These details may guide investigation, but an unexplained death is not a confirmed SMA diagnosis. A family history can also appear negative in a recessive condition.\n\nAsk for the actual reports, including the test name and method. A previous reassuring carrier screen in a parent does not establish the cause of a child's weakness. Avoid interpreting a verbal summary as a complete genetic assessment.\n\nSummarise onset, progression, current function, associated concerns, and relevant family history. Then use examination to refine the clinical picture. That is the focus of the next lesson.",
+    "sources": [
+      {
+        "title": "GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Milligan et al. (2022). Recommendations for Interpreting and Reporting Silent Carrier and Disease-Modifying Variants in SMA Testing Workflows",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9498682/"
+      },
+      {
+        "title": "Noritz and Murphy (2013). Motor Delays: Early Identification and Evaluation",
+        "url": "https://publications.aap.org/pediatrics/article/131/6/e2016/31072/Motor-Delays-Early-Identification-and-Evaluation"
+      },
+      {
+        "title": "Ahmed, Iqbal and Hussain (2016). A structured approach to the assessment of a floppy neonate",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4862282/"
+      },
+      {
+        "title": "Assessing floppy infants: a new module (2022)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9192404/"
+      }
+    ]
+  },
+  {
+    "slug": "m03-l02",
+    "module": 3,
+    "number": 2,
+    "title": "A purposeful examination",
+    "summary": "Describe a structured examination approach.",
+    "duration": 100.13333333333333,
+    "uid": "3f438f79127a2a74938a3e3e7aea0fa0",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/3f438f79127a2a74938a3e3e7aea0fa0/manifest/video.m3u8",
+    "captionSHA256": "ac1840e75008f6d5daeb2783a86871125261a46097348b28c95c5c3857967687",
+    "sourceSHA256": "c4a91e8425d59822ef6210b212a839ea9a98b3b1b59ae1a096c6e7e4b059274a",
+    "transcript": "Examination begins with the child's overall condition. Observe alertness, posture, spontaneous movement, breathing, and interaction. If the child is acutely unwell, address urgent clinical needs before pursuing a detailed neuromuscular explanation.\n\nUse safe, age-appropriate examination to assess head and trunk control, movement against gravity, and the distribution of weakness. In an older child, observe relevant functional tasks when safe. Compare both sides and proximal with distal movements.\n\nAssess tone and tendon reflexes within your clinical competence. Reduced tone and reduced or absent reflexes can support a peripheral neuromuscular concern. No single finding confirms SMA, and the absence of one classical sign should not close the assessment.\n\nConsider growth, feeding and swallowing concerns, chest movement, joint range, spine, and other relevant neurological or systemic findings. Weakness may coexist with other problems. The examination should test the working explanation, rather than simply seek evidence to confirm it.\n\nRecord concrete findings and the limits of the examination. Explain what needs specialist review and how urgently. An online photograph or video may help describe a concern, but cannot substitute for the physical assessment needed for many examination findings.\n\nCombine the history, examination, and the child's immediate condition. Next, we will consider alternative explanations and the findings that require urgent escalation.",
+    "sources": [
+      {
+        "title": "GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "NICE NG127: Suspected neurological conditions \u2014 children under 16",
+        "url": "https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-children-aged-under-16"
+      },
+      {
+        "title": "Noritz and Murphy (2013). Motor Delays: Early Identification and Evaluation",
+        "url": "https://publications.aap.org/pediatrics/article/131/6/e2016/31072/Motor-Delays-Early-Identification-and-Evaluation"
+      },
+      {
+        "title": "Ahmed, Iqbal and Hussain (2016). A structured approach to the assessment of a floppy neonate",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4862282/"
+      },
+      {
+        "title": "Assessing floppy infants: a new module (2022)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9192404/"
+      }
+    ]
+  },
+  {
+    "slug": "m03-l03",
+    "module": 3,
+    "number": 3,
+    "title": "Differential diagnoses and urgent escalation",
+    "summary": "Avoid diagnostic anchoring.",
+    "duration": 99.86666666666666,
+    "uid": "4b866537a7dec6c4098c3f43d931f981",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/4b866537a7dec6c4098c3f43d931f981/manifest/video.m3u8",
+    "captionSHA256": "fe6bd5a6c0a0ceba0eebca8f0fc5302ceb9cd3c273f3a807f461536cc4ac4a5c",
+    "sourceSHA256": "5e63a046c5ea5c5f23132eee2cbc73b7f0531f1080c3b4a32026b38260375923",
+    "transcript": "Knowing about SMA should improve recognition, not make every floppy or weak child an SMA case. Hypotonia and weakness can arise from several levels of the nervous system, muscle, and systemic illness.\n\nThe examination can suggest central nervous system involvement or a peripheral neuromuscular problem. Peripheral causes include motor neuron disorders, neuropathies, neuromuscular junction disorders, and myopathies. Clinical context helps determine the appropriate specialist investigations.\n\nNew floppiness, altered alertness, fever, seizures, or a rapidly deteriorating child requires urgent assessment for serious causes. Sudden or rapidly progressive weakness also needs urgent evaluation. Do not attribute an acute illness to a possible chronic genetic condition without assessing it.\n\nSevere respiratory difficulty or pauses in breathing require immediate emergency care. Stabilisation and appropriate referral should proceed according to local emergency arrangements. Genetic testing is important, but waiting for it must not delay urgent care.\n\nFor a stable child with a concerning pattern, arrange prompt paediatric or neuromuscular assessment. Additional tests should be guided by the clinical picture and specialist advice. A reassuring nonspecific investigation does not automatically explain persistent weakness or regression.\n\nDecide what the child needs now, and how the underlying cause will be investigated. A useful referral communicates both. We will build that referral in the next lesson.",
+    "sources": [
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "NICE NG127: Suspected neurological conditions \u2014 children under 16",
+        "url": "https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-children-aged-under-16"
+      },
+      {
+        "title": "Noritz and Murphy (2013). Motor Delays: Early Identification and Evaluation",
+        "url": "https://publications.aap.org/pediatrics/article/131/6/e2016/31072/Motor-Delays-Early-Identification-and-Evaluation"
+      },
+      {
+        "title": "Ahmed, Iqbal and Hussain (2016). A structured approach to the assessment of a floppy neonate",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4862282/"
+      },
+      {
+        "title": "Assessing floppy infants: a new module (2022)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9192404/"
+      }
+    ]
+  },
+  {
+    "slug": "m03-l04",
+    "module": 3,
+    "number": 4,
+    "title": "Writing a useful referral",
+    "summary": "Communicate the clinical concern and urgency.",
+    "duration": 97.33333333333333,
+    "uid": "a323fda9a4326441e9c53aed136ca603",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/a323fda9a4326441e9c53aed136ca603/manifest/video.m3u8",
+    "captionSHA256": "b7832675bb82d83ae7e922e1948ea1bfa4d3770d04a3d4a26e1ca2afd4cffa41",
+    "sourceSHA256": "b85edee6d93c381384934a18a24aaa5cbec1ed9424b5ae624e7209fc9fcd5845",
+    "transcript": "A referral should help the receiving team understand why the child needs assessment and how urgently. Write suspected neuromuscular weakness or possible SMA when appropriate, while keeping suspicion separate from a confirmed diagnosis.\n\nSummarise the onset, progression, previous and current motor abilities, and relevant examination findings. Include breathing, feeding, growth, and family history where relevant. Clear observations are more useful than an unexplained label of developmental delay.\n\nAttach available investigation reports and describe any tests pending. With appropriate consent, include useful clinical media through the approved secure route. State what has already been done and any clinical needs that cannot wait for the appointment.\n\nExplain the referral to the family, how they should access the service, and whom to contact if arrangements fail. Check practical barriers such as transport, cost, or difficulty obtaining records. Avoid leaving the family with only an unfamiliar institution's name.\n\nRecord who will follow up, which results need review, and how worsening symptoms should be escalated. Referral is part of care, not the end of responsibility. Keep the family informed and communicate relevant updates to the receiving team.\n\nThe assessment should lead to a documented next step. The next module explains the distinction between diagnostic testing and carrier testing, and how to approach results that do not fully answer the clinical question.",
+    "sources": [
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Schroth et al. SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://www.neurology.org/doi/10.1212/CPJ.0000000000200374"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Milligan et al. (2022). Recommendations for Interpreting and Reporting Silent Carrier and Disease-Modifying Variants in SMA Testing Workflows",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9498682/"
+      },
+      {
+        "title": "Noritz and Murphy (2013). Motor Delays: Early Identification and Evaluation",
+        "url": "https://publications.aap.org/pediatrics/article/131/6/e2016/31072/Motor-Delays-Early-Identification-and-Evaluation"
+      },
+      {
+        "title": "Ahmed, Iqbal and Hussain (2016). A structured approach to the assessment of a floppy neonate",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4862282/"
+      }
+    ]
+  },
+  {
+    "slug": "m04-l01",
+    "module": 4,
+    "number": 1,
+    "title": "Choosing the appropriate diagnostic test",
+    "summary": "Start with the clinical question.",
+    "duration": 103.03333333333333,
+    "uid": "7b0d2bfaeaba7726b829ab3719de48e5",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/7b0d2bfaeaba7726b829ab3719de48e5/manifest/video.m3u8",
+    "captionSHA256": "99831a5a72ccbf9ba8c368e355c626f5268d63446d5a12a56cbe613aaba06783",
+    "sourceSHA256": "7bcd90bdbd0f5145aa704e9d3d305bcd0907621ac0cd73222e760cbeafdd9203",
+    "transcript": "A child has progressive weakness and a pattern that raises concern about SMA. The question is whether the child has the condition, not simply whether a parent is a carrier. Request diagnostic testing that can answer that question.\n\nFor suspected 5q SMA, testing commonly begins by measuring SMN1 copy number, particularly exon seven. This looks for missing copies. Most affected individuals have loss of this region on both copies of the gene. A copy-number test does not read every letter of the remaining gene.\n\nIf one SMN1 copy is detected and suspicion remains, that remaining copy may contain a sequence variant that needs a different analysis. Discuss the appropriate next test with the laboratory or clinical genetics team. Confirm what the method can detect, rather than ordering by a test name alone.\n\nSMN2 copy number can help inform specialist assessment and treatment planning. It does not establish SMA on its own, and it does not predict an individual child's future with certainty. Interpret it alongside the diagnostic findings and clinical picture.\n\nProvide the clinical concern, relevant family history and any earlier genetic reports. Confirm the sample requirements, consent, turnaround time and route for urgent results. If the child is unwell, immediate care must continue while testing is arranged.\n\nKeep diagnostic testing separate from carrier screening. Know whether the requested method measures copy number, analyses sequence, or does both. Next, we will examine what to do when the first result does not fully answer the clinical question.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Milligan et al. (2022). Recommendations for Interpreting and Reporting Silent Carrier and Disease-Modifying Variants in SMA Testing Workflows. Genes, 13(9), 1657",
+        "url": "https://doi.org/10.3390/genes13091657"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Cure SMA: Testing and Diagnosis",
+        "url": "https://www.curesma.org/testing-diagnosis/"
+      }
+    ]
+  },
+  {
+    "slug": "m04-l02",
+    "module": 4,
+    "number": 2,
+    "title": "When the first result does not answer the question",
+    "summary": "A reassuring result is not the same as an explanation.",
+    "duration": 105.83333333333333,
+    "uid": "7d96038b3163c33545bcf64378908074",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/7d96038b3163c33545bcf64378908074/manifest/video.m3u8",
+    "captionSHA256": "ff5da40ddd5b8a0def22f868269be67e6d4af06973e160adc69a005b3b523fc7",
+    "sourceSHA256": "951e7f6a3254c9a4d12dc2692a06ec0c61aa8687d2722e1b91d5580e3feae608",
+    "transcript": "A report is described as normal, but the child still has persistent weakness or regression. Before offering reassurance, check exactly what was tested. A result can be reassuring within the limits of one method without explaining the clinical concern.\n\nRead the report itself: the person tested, the gene, the copy number or variants reported, the method and its limitations. Was this diagnostic testing in the child, or a carrier screen in a parent? These are different investigations and cannot be substituted for each other.\n\nWhen a child has one SMN1 copy and the clinical pattern remains concerning, sequence analysis may be needed to look for another disease-causing variant. Ask whether the laboratory's method distinguishes SMN1 from the closely related SMN2 gene. Further testing should follow specialist advice.\n\nA variant of uncertain significance is not a confirmed disease-causing finding. Do not present it to the family as proof of SMA. Seek expert interpretation of the result, whether additional evidence is needed, and whether another diagnosis should be investigated.\n\nContinue assessing breathing, feeding and other immediate needs. Keep the differential diagnosis open. A negative or incomplete SMA investigation may lead to further neuromuscular or broader genetic assessment; it should not leave persistent weakness without a plan.\n\nTell the family what is known, what remains uncertain and who will arrange the next step. Record the plan and how they should seek help if the child worsens. Next, we will explore why a carrier screen can miss a silent carrier.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Milligan et al. (2022). Recommendations for Interpreting and Reporting Silent Carrier and Disease-Modifying Variants in SMA Testing Workflows. Genes, 13(9), 1657",
+        "url": "https://doi.org/10.3390/genes13091657"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Richards et al. (2015). Standards and guidelines for the interpretation of sequence variants: ACMG/AMP consensus recommendation",
+        "url": "https://doi.org/10.1038/gim.2015.30"
+      }
+    ]
+  },
+  {
+    "slug": "m04-l03",
+    "module": 4,
+    "number": 3,
+    "title": "Carrier testing and silent carriers",
+    "summary": "Two gene copies do not always mean the same arrangement.",
+    "duration": 112.96666666666667,
+    "uid": "973c489ee4435b36e90e2e9afb285c59",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/973c489ee4435b36e90e2e9afb285c59/manifest/video.m3u8",
+    "captionSHA256": "3343efe614eaabecad0b424ff7b4cc2be18cb87b98d5b650829f1c00c3537e68",
+    "sourceSHA256": "c6d9841410d7ef01681a26df5590adebc7e9c16a6f54987d9934c65f4b83f0ce",
+    "transcript": "Carrier testing asks about inherited reproductive risk. Many tests count SMN1 copies. The count is useful, but two copies can be arranged differently across the two copies of chromosome five. That is why a two-copy result does not always exclude carrier status.\n\nIn a one-plus-one arrangement, one SMN1 copy sits on each chromosome. In a two-plus-zero arrangement, both copies sit on one chromosome and none on the other. The total is two in both cases, but the second person is a silent carrier. Counting alone may not reveal the difference.\n\nA typical one-plus-zero carrier has one copy in total and is usually identified by copy-number testing. Other disease-causing sequence variants can also affect interpretation. The laboratory needs to consider what its assay actually detects, not just the total copy count.\n\nSilent-carrier frequency and screening performance vary across populations. This is particularly important when counselling families of African ancestry. Some laboratories test associated duplication markers to refine risk. A marker may change the likelihood of a silent-carrier arrangement, but does not prove or exclude that arrangement on its own.\n\nDiscuss the result, family history, ancestry where relevant, and the laboratory's stated residual risk. Clinical genetics advice or family studies may help resolve uncertainty. If a partner is a carrier, their reproductive risk needs careful assessment even after a reassuring screen in the other partner.\n\nDo not translate two copies into a guarantee that someone is not a carrier. Explain the limits clearly and support informed choices. Next, we will consider how to guide relatives towards the right testing without confusion or pressure.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Milligan et al. (2022). Recommendations for Interpreting and Reporting Silent Carrier and Disease-Modifying Variants in SMA Testing Workflows. Genes, 13(9), 1657",
+        "url": "https://doi.org/10.3390/genes13091657"
+      },
+      {
+        "title": "Gregg et al. (2021). Screening for autosomal recessive and X-linked conditions during pregnancy and preconception: an ACMG practice resource",
+        "url": "https://doi.org/10.1038/s41436-021-01203-z"
+      },
+      {
+        "title": "Cure SMA: Carriers of SMA",
+        "url": "https://www.curesma.org/carriers-of-sma/"
+      }
+    ]
+  },
+  {
+    "slug": "m04-l04",
+    "module": 4,
+    "number": 4,
+    "title": "Guiding relatives towards appropriate testing",
+    "summary": "Use a diagnosis to open a careful family conversation.",
+    "duration": 116.46666666666667,
+    "uid": "fd92160616c4bf9365ad49377472177c",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/fd92160616c4bf9365ad49377472177c/manifest/video.m3u8",
+    "captionSHA256": "8a2431d3a3e3761fe23a260d5f7589773c68e1b0f53656dad7a8df52d1980f35",
+    "sourceSHA256": "9be4663e8f4cbf706ecb93edc40cfd78fdfeb2c87cd6e5bf887e1139c6caa3b7",
+    "transcript": "A confirmed SMA diagnosis can have implications for relatives. Begin with the affected person's genetic report and the family's questions. Explain why testing may be relevant, who could benefit and what the result might change. Do not assume that every relative needs the same test.\n\nWhere available, the molecular findings in the affected person help guide appropriate testing in relatives. Adult siblings, other at-risk relatives and reproductive partners may benefit from carrier testing and counselling. If the affected person's report is unavailable, seek genetics advice about the best starting point rather than dismissing the family's concern.\n\nA child with symptoms needs clinical assessment and appropriate diagnostic testing. Younger siblings of an affected child may need prompt evaluation even before symptoms appear, because early treatment matters. Testing a healthy child solely for future carrier information is a different decision; discuss age, consent and local guidance with genetics professionals.\n\nExplain possible results and test limitations in language the person understands. Respect consent, confidentiality and the person's choice about sharing results. Support reproductive decisions without blame or pressure about marriage or pregnancy. Carrier status is not a judgement about a person's worth.\n\nAgree who will arrange testing, what it costs, where the sample will go and how results will be explained. Check practical barriers and offer an appropriate referral. Do not promise local availability or a particular turnaround time without confirmation from the testing service.\n\nRecord the result and its implications, offer further counselling where needed, and agree who follows up. The purpose is to help families make informed decisions and reach appropriate care. The next module focuses on referral and coordinated support.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Gregg et al. (2021). Screening for autosomal recessive and X-linked conditions during pregnancy and preconception: an ACMG practice resource",
+        "url": "https://doi.org/10.1038/s41436-021-01203-z"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Cure SMA: Testing and Diagnosis",
+        "url": "https://www.curesma.org/testing-diagnosis/"
+      },
+      {
+        "title": "Botkin et al. (2015). Points to Consider: Ethical, Legal, and Psychosocial Implications of Genetic Testing in Children and Adolescents",
+        "url": "https://doi.org/10.1016/j.ajhg.2015.05.022"
+      }
+    ]
+  },
+  {
+    "slug": "m05-l01",
+    "module": 5,
+    "number": 1,
+    "title": "Connecting a family to specialist assessment",
+    "summary": "Make referral lead to care.",
+    "duration": 117.03333333333333,
+    "uid": "22489a2ffd546bed2aebd1e01559e862",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/22489a2ffd546bed2aebd1e01559e862/manifest/video.m3u8",
+    "captionSHA256": "cfa8adc866421eb4a121ceb23396328e22f68d6eff3e1570e5c523cb7eac939a",
+    "sourceSHA256": "2db8412477aef0586a677c51045bef5764bf9649833b540a00670b3e71d972fe",
+    "transcript": "A child has been referred for possible SMA. What happens between the referral and the appointment? A useful pathway connects the family with an appropriate service, while keeping responsibility for immediate care clear. Sending a letter alone does not complete that work.\n\nIdentify a paediatric or neuromuscular service able to assess the concern and coordinate further investigation. Depending on the child's needs, clinical genetics and respiratory, nutrition or rehabilitation specialists may also be involved. Confirm the service's referral requirements rather than assuming that every hospital offers the same assessment.\n\nCommunicate the pattern of weakness and the required urgency. Severe breathing difficulty, pauses in breathing or marked deterioration requires emergency care through local arrangements, not an ordinary waiting-list appointment. Stable but persistent weakness or regression still deserves prompt specialist assessment.\n\nAsk whether the family can travel, afford the visit and obtain the necessary records. Explain where to go, how to book and whom to contact if the referral is not received. Where access is difficult, discuss a feasible plan with the receiving team rather than leaving the family to navigate alone.\n\nAgree who remains the local point of contact, who reviews pending results and how updates will be shared with consent. Respiratory, feeding and other clinical needs may require attention before genetic confirmation or a specialist appointment. Keep the family informed about the next step.\n\nCheck whether the referral was received and whether assessment took place. If arrangements fail or the child worsens, reassess the plan and escalate appropriately. Referral should create a working connection, not a gap in care. Next, we will focus on respiratory and nutritional needs.",
+    "sources": [
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1. Neuromuscular Disorders, 28, 103\u2013115",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2. Neuromuscular Disorders, 28, 197\u2013207",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Schroth et al. (2024 online; 2025 issue). SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200374"
+      }
+    ]
+  },
+  {
+    "slug": "m05-l02",
+    "module": 5,
+    "number": 2,
+    "title": "Respiratory and nutritional care",
+    "summary": "Breathing and nutrition deserve their own plan.",
+    "duration": 121.1,
+    "uid": "3869304f784f3f2116947aa9e4bc24c8",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/3869304f784f3f2116947aa9e4bc24c8/manifest/video.m3u8",
+    "captionSHA256": "94de1537365e1fa7937f22da94228adaf55056b8a3637ea2e37fb315769763ea",
+    "sourceSHA256": "649ecc5c54f959615b322376d7470273dcb5872bef4943648ea8fb06c1de9b86",
+    "transcript": "A child with SMA may need help with breathing, clearing secretions, feeding or growth. These needs are not automatically solved by a disease-modifying treatment. Assess them actively and involve professionals with the relevant expertise.\n\nWeak respiratory muscles can reduce cough effectiveness and make secretions harder to clear. Ask about chest infections, breathing effort and sleep. Specialist assessment may identify a need for assisted cough, airway clearance or ventilation. These approaches have different purposes and require an individual plan, equipment and caregiver training.\n\nExplore tiring during feeds, prolonged meals, choking, coughing with meals and changes in growth. A dietitian and an appropriately trained swallowing professional can help assess intake and feeding safety. Observe the pattern over time; weight alone does not explain every nutritional or swallowing concern.\n\nThe safest route and type of nutrition depend on the person's assessment. Some children need tube feeding; others can continue oral feeding with an appropriate plan. Do not assume that every child needs a gastrostomy or the same formula. Include hydration and gastrointestinal concerns in the review.\n\nAgree what caregivers should do during illness, whom to contact and when emergency assessment is needed. Severe breathing difficulty or pauses in breathing require immediate care. Unsafe feeding or dehydration also needs urgent assessment. A family should not have to wait for an online reply when the child is deteriorating.\n\nCheck whether the equipment, supplies and training are actually available and whether the plan still fits the child. Coordinate respiratory and nutritional care with the wider team. The next lesson looks at rehabilitation, equipment and participation in everyday life.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1. Neuromuscular Disorders, 28, 103\u2013115",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2. Neuromuscular Disorders, 28, 197\u2013207",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Cure SMA: Breathing Risks and Care",
+        "url": "https://www.curesma.org/breathing/"
+      },
+      {
+        "title": "Cure SMA: Nutrition",
+        "url": "https://www.curesma.org/nutrition/"
+      }
+    ]
+  },
+  {
+    "slug": "m05-l03",
+    "module": 5,
+    "number": 3,
+    "title": "Rehabilitation, equipment and participation",
+    "summary": "Start with what the person wants to do.",
+    "duration": 125.2,
+    "uid": "1c4b754ed1fd608948f84ddbba7093d5",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/1c4b754ed1fd608948f84ddbba7093d5/manifest/video.m3u8",
+    "captionSHA256": "917ca85427ff1d5f4632f31b318e59def6e6acfa28e791d771375e29647e70cf",
+    "sourceSHA256": "21e21418446fbc5ad64ff87e9f6525741e4cc4127e238d8ce2407502ad3910ef",
+    "transcript": "A wheelchair, a hoist or a splint is not the goal by itself. The goal may be comfortable sitting, safer transfers, joining a lesson or spending time with friends. Ask the person and family what matters before choosing equipment or setting rehabilitation goals.\n\nPhysiotherapy and occupational therapy can address positioning, joint range, comfort and daily activities. Assess changing posture, contractures, pain and the spine, with specialist input where needed. Exercise and stretching should be individualised; do not turn a general recommendation into an exhausting or painful routine.\n\nSeating, mobility devices, orthoses and transfer equipment should be selected and fitted for the person's needs. A wheelchair that does not support the individual appropriately can create new problems. A hoist needs the right sling, a safe environment and training for those using it. Equipment availability alone is not enough.\n\nAsk about access at home, transport, school and other everyday settings. Consider fatigue, rest, communication and opportunities to take part. Physical weakness does not tell you what a person understands or wants. Include their own priorities and avoid making decisions solely around the convenience of others.\n\nCheck whether equipment can be maintained, repaired and replaced as needs change. Review fit, pressure areas, comfort and caregiver confidence. A growing child may need adjustments even when the device still works. Give the family a route to ask for help when equipment becomes unsuitable.\n\nAsk whether the intervention made the intended activity safer, easier or more comfortable. Revise the plan when it did not. Rehabilitation supports function and participation alongside medical treatment. Next, we will discuss treatment conversations and continuing follow-up.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1. Neuromuscular Disorders, 28, 103\u2013115",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Schroth et al. (2024 online; 2025 issue). SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200374"
+      },
+      {
+        "title": "Cure SMA: Musculoskeletal",
+        "url": "https://www.curesma.org/musculoskeletal/"
+      }
+    ]
+  },
+  {
+    "slug": "m05-l04",
+    "module": 5,
+    "number": 4,
+    "title": "Treatment discussions and continuing follow-up",
+    "summary": "Treatment is a conversation, not a single promise.",
+    "duration": 125.6,
+    "uid": "161c6748d6d8da44584489df6c6709fb",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/161c6748d6d8da44584489df6c6709fb/manifest/video.m3u8",
+    "captionSHA256": "ffb94839a74b5881e46fa8151b003e44f9aed260fcb855b78a83e517d12e3958",
+    "sourceSHA256": "93db61324a612383085359d89dd1620356693e50319a1f9a650aa276a4b218e4",
+    "transcript": "Disease-modifying treatments have changed the outlook for SMA. But a treatment conversation must be specific to the person. The diagnosis, clinical condition, treatment history, current approvals and access all matter. Do not promise eligibility or a particular outcome before specialist assessment.\n\nEarly treatment offers the best opportunity to preserve function, especially before symptoms appear. Treatments cannot restore motor neurons that have already been lost. People who are already symptomatic may still benefit, depending on the treatment and their circumstances. Explain both the reason to act promptly and the uncertainty of individual response.\n\nThe specialist team should discuss the expected benefits, important risks, monitoring and how treatment is given. Include the person's and family's preferences, practical capacity and questions. Decisions about starting, changing or stopping treatment need clinical review and shared discussion, not an informal comparison of success stories online.\n\nRespiratory support, feeding and nutrition, rehabilitation and other care may still be needed. Agree meaningful goals and document a baseline so change can be assessed. Progress may include maintaining an important ability or improving comfort and participation, not only gaining a new motor milestone.\n\nIndividualise review frequency and know who coordinates the plan. New breathing, feeding or functional concerns should prompt reassessment rather than waiting automatically for a routine appointment. Where access or funding is difficult, be honest about what is confirmed, while continuing the care that can be arranged now.\n\nRecord the agreed plan, responsibilities and next review. Check the person's understanding and revisit their priorities over time. The final module focuses on clear, compassionate conversations with families: explaining what is known, discussing inherited risk and agreeing the next steps.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1. Neuromuscular Disorders, 28, 103\u2013115",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2. Neuromuscular Disorders, 28, 197\u2013207",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Schroth et al. (2024 online; 2025 issue). SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200374"
+      }
+    ]
+  },
+  {
+    "slug": "m06-l01",
+    "module": 6,
+    "number": 1,
+    "title": "Explaining suspicion without claiming a diagnosis",
+    "summary": "Separate the finding from the diagnosis.",
+    "duration": 111.03333333333333,
+    "uid": "932706d887131c80e567a74a78c7fdde",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/932706d887131c80e567a74a78c7fdde/manifest/video.m3u8",
+    "captionSHA256": "97d34628a26a8c04e253919e80c3bc2742ea40ce71cf89f703343991af14b0c3",
+    "sourceSHA256": "b37cb491b17e9fc29af2af4e85e023183944501aa955b0ec45a596155ecea8fe",
+    "transcript": "A parent asks, does this mean my child has SMA? Start with what you have actually found. Weakness or loss of an ability needs attention, but those findings alone do not confirm SMA. Explain the concern clearly without turning a possibility into a diagnosis.\n\nYou might say: I am concerned about the pattern of weakness. SMA is one possible cause, and we need specialist assessment and appropriate testing to investigate it. Describe the relevant findings in everyday language. Avoid saying it is definitely SMA, or offering reassurance that dismisses persistent concerns.\n\nAsk what the family has noticed, what they think may be happening and what worries them most. Acknowledge the effort it took to seek help. Explore beliefs respectfully while explaining the medical assessment. Ask about the language and communication support they need; arrange a suitable interpreter where possible.\n\nExplain what assessment or testing is being arranged, who will review the result and how the family will hear back. If access is uncertain, say so and agree a practical next step. The child may still need breathing, feeding or other care while investigations continue.\n\nGive clear advice about deterioration. Severe breathing difficulty or pauses in breathing require immediate emergency care, not an online message or a wait for test results. Tailor other warning signs and contact arrangements to the child. Check that the family knows where to go and what to do.\n\nAsk the parent to explain the next step in their own words so you can check how clearly you explained it. Clarify any gaps without blame. Record the concern and agreed plan. Next, we will consider a conversation after SMA has been confirmed.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1. Neuromuscular Disorders, 28, 103\u2013115",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2. Neuromuscular Disorders, 28, 197\u2013207",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "General Medical Council. The seven principles of decision making and consent",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent/the-seven-principles-of-decision-making-and-consent"
+      },
+      {
+        "title": "General Medical Council. Supporting patients\u2019 decision making",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent/the-dialogue-leading-to-a-decision-continued-1"
+      },
+      {
+        "title": "General Medical Council. 0\u201318 years: Communication",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/0-18-years/communication"
+      },
+      {
+        "title": "NICE. Shared decision making (NG197): Recommendations",
+        "url": "https://www.nice.org.uk/guidance/ng197/chapter/recommendations"
+      },
+      {
+        "title": "Agency for Healthcare Research and Quality. Use the Teach-Back Method: Tool 5 (2024)",
+        "url": "https://www.ahrq.gov/health-literacy/improve/precautions/tool5.html"
+      }
+    ]
+  },
+  {
+    "slug": "m06-l02",
+    "module": 6,
+    "number": 2,
+    "title": "A clear and compassionate diagnosis conversation",
+    "summary": "Prepare for a conversation, not an announcement.",
+    "duration": 125.03333333333333,
+    "uid": "59a82748fdf01402879c39e3d74b9162",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/59a82748fdf01402879c39e3d74b9162/manifest/video.m3u8",
+    "captionSHA256": "b8018e3a16c53113806a84d0f01ba085b056dd054b9122a6ba7276456f0de536",
+    "sourceSHA256": "240e3bed39a9eb0b74620f21793f9a74628607ad593333c2e9a13f6dfc43c5f3",
+    "transcript": "A confirmed SMA diagnosis is information a family may remember for years. Check the actual result and its clinical interpretation before the conversation. Arrange privacy, enough time and the family's preferred support. Include the child or young person in a way that fits their understanding and communication needs.\n\nBegin by asking what they already understand. Explain that SMA affects the nerve cells that control voluntary muscles, causing muscle weakness. Explain how the findings and genetic result support this diagnosis. Give a short explanation, then pause. Let questions and emotion guide the pace rather than filling every silence.\n\nSeparate the diagnosis from predictions about one child's future. Treatments and supportive care have changed what living with SMA can look like, but individual needs and responses vary. Explain what is known for this child and what still needs specialist review. Avoid promising a milestone or giving a fixed lifespan from a label alone.\n\nA parent may feel shock, relief at having an answer, anger or several emotions at once. Ask what they need now and listen. Do not imply that a parent's actions caused the child's genetic condition. Ask permission before moving into further detail, including inherited risk, and arrange a separate discussion if needed.\n\nAgree the immediate care priorities, the specialist contact and how follow-up will happen. Offer a clear written summary and reliable information the family can return to. Check access to the proposed care rather than assuming it is available. Introduce support at the family's pace without making promises on another organisation's behalf.\n\nAsk what they would like explained again. Check their understanding of the diagnosis and next steps in their own words. A compassionate conversation combines honesty, time to respond and a continuing plan. Next, we will discuss inherited risk and voluntary decisions.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1. Neuromuscular Disorders, 28, 103\u2013115",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2. Neuromuscular Disorders, 28, 197\u2013207",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Schroth et al. (2024 online; 2025 issue). SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200374"
+      },
+      {
+        "title": "General Medical Council. The seven principles of decision making and consent",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent/the-seven-principles-of-decision-making-and-consent"
+      },
+      {
+        "title": "General Medical Council. Supporting patients\u2019 decision making",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent/the-dialogue-leading-to-a-decision-continued-1"
+      },
+      {
+        "title": "General Medical Council. 0\u201318 years: Communication",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/0-18-years/communication"
+      },
+      {
+        "title": "NICE. Shared decision making (NG197): Recommendations",
+        "url": "https://www.nice.org.uk/guidance/ng197/chapter/recommendations"
+      },
+      {
+        "title": "Agency for Healthcare Research and Quality. Use the Teach-Back Method: Tool 5 (2024)",
+        "url": "https://www.ahrq.gov/health-literacy/improve/precautions/tool5.html"
+      },
+      {
+        "title": "Cure SMA. Newly Diagnosed",
+        "url": "https://www.curesma.org/newly-diagnosed/"
+      }
+    ]
+  },
+  {
+    "slug": "m06-l03",
+    "module": 6,
+    "number": 3,
+    "title": "Discussing inherited risk and voluntary choices",
+    "summary": "Inherited risk needs explanation, not blame.",
+    "duration": 139.6,
+    "uid": "e028ee05e8e6361ed7d696de917a77bc",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/e028ee05e8e6361ed7d696de917a77bc/manifest/video.m3u8",
+    "captionSHA256": "f3e88431be66a108589581f88ee0cccc64ac2519776bda104f0786fc78cbc67a",
+    "sourceSHA256": "99bcf2fc1c2218fd2b7171cd3f27a09e475bf9077f621eda3dce20b2df3c8d4d",
+    "transcript": "A family asks whether SMA could affect another child or a relative. Explain the inheritance in a way that supports understanding, not blame. Genetic counselling connects the child's result, the family history and appropriate testing with the family's own questions and choices.\n\nFor the usual autosomal recessive form of SMA, when both biological parents are carriers, each pregnancy has a one in four chance of an affected child. There is a one in two chance of an unaffected carrier and a one in four chance of an unaffected non-carrier. These chances start again with each pregnancy; they do not predict a sequence of four children.\n\nDistinguish testing a symptomatic child from carrier testing in a relative. A carrier test reduces uncertainty but does not remove every risk. Some tests can miss silent carriers with two SMN1 copies on one chromosome and none on the other. Review the report, test method and family history with genetics expertise, especially when the result appears inconsistent.\n\nAdult siblings and other relatives may benefit from a discussion of their own risk and suitable carrier testing. Offer a referral and, with consent, information the family can share. Do not disclose someone else's result without appropriate permission. Testing children for carrier status requires separate consideration with genetics expertise, rather than automatically testing every relative.\n\nDiscuss reproductive options with a qualified genetics professional, ideally before pregnancy. Explain what is actually available, its limits and costs, without directing people towards a particular partner or reproductive decision. A carrier result is not an illness or a judgment on a person's worth. Support the family's informed choices and respect a decision to decline testing.\n\nCheck how the family understands the risk and what they want to do next. Document consent, unanswered questions and agreed referrals. Genetic counselling is a continuing conversation, not a warning delivered once. Our final lesson brings the consultation together into a plan the family can use.",
+    "sources": [
+      {
+        "title": "Prior, Leach and Finanger. GeneReviews: Spinal Muscular Atrophy",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK1352/"
+      },
+      {
+        "title": "General Medical Council. The seven principles of decision making and consent",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent/the-seven-principles-of-decision-making-and-consent"
+      },
+      {
+        "title": "General Medical Council. 0\u201318 years: Communication",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/0-18-years/communication"
+      },
+      {
+        "title": "NICE. Shared decision making (NG197): Recommendations",
+        "url": "https://www.nice.org.uk/guidance/ng197/chapter/recommendations"
+      },
+      {
+        "title": "Agency for Healthcare Research and Quality. Use the Teach-Back Method: Tool 5 (2024)",
+        "url": "https://www.ahrq.gov/health-literacy/improve/precautions/tool5.html"
+      },
+      {
+        "title": "MedlinePlus Genetics. If a genetic disorder runs in my family, what are the chances that my children will have the condition?",
+        "url": "https://medlineplus.gov/genetics/understanding/inheritance/riskassessment/"
+      }
+    ]
+  },
+  {
+    "slug": "m06-l04",
+    "module": 6,
+    "number": 4,
+    "title": "Agreeing the next steps and following through",
+    "summary": "A plan should still make sense after the visit.",
+    "duration": 127.76666666666667,
+    "uid": "ada4fddefac423a01c3d894778c45c96",
+    "ready": true,
+    "hls": "https://customer-1vkeaflxib2kotwm.cloudflarestream.com/ada4fddefac423a01c3d894778c45c96/manifest/video.m3u8",
+    "captionSHA256": "d26da27021c2678bf70fcf4e458c10c22c5fc86f7045d69bd3100ef819a853f2",
+    "sourceSHA256": "9c763c1201672ba28fe3be949f35f944dd0e840d514f6da9d9f5d2dea58d4120",
+    "transcript": "A consultation is not complete simply because the clinician has finished speaking. The family needs to know what happens next, who is responsible and how to get help. Build a short, practical plan together, then check that it will work outside the consultation.\n\nSeparate immediate care, investigations and follow-up. Name the responsible service or contact and agree when progress will be reviewed. Check practical barriers such as travel, cost, phone access and obtaining records. If an arrangement is not confirmed, record it as pending and agree who will follow it up.\n\nInvite the parent or patient to describe the next step in their own words. For example: when you get home, what will you do about the referral? This checks your explanation, not their intelligence. If an important detail is missing, explain it differently and check again. Give information in manageable parts rather than saving every question for the end.\n\nProvide a summary in a format and language the family can use. Include the next action, contact arrangements and the advice about urgent deterioration. Use the agreed secure route for medical records and images. If more information is needed remotely, explain exactly what is required and why; an online exchange does not replace an examination when one is needed.\n\nCheck that pending results reach the responsible clinician and that referrals lead to the intended assessment. Follow up failed arrangements rather than treating a sent message as completed care. If the child's condition changes, reassess the urgency. Families should not wait for a routine reply during severe breathing difficulty or pauses in breathing.\n\nAcross this course, the aim has been to recognise possible SMA, investigate appropriately and connect the person with coordinated care. Clear, respectful communication makes each step more usable. Finish every consultation with shared understanding, a practical next step and a clear way back to care.",
+    "sources": [
+      {
+        "title": "Schroth et al. (2024). SMA Update in Best Practices: Recommendations for Diagnosis Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200310"
+      },
+      {
+        "title": "Mercuri et al. (2018). Diagnosis and management of SMA: Part 1. Neuromuscular Disorders, 28, 103\u2013115",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.005"
+      },
+      {
+        "title": "Finkel et al. (2018). Diagnosis and management of SMA: Part 2. Neuromuscular Disorders, 28, 197\u2013207",
+        "url": "https://doi.org/10.1016/j.nmd.2017.11.004"
+      },
+      {
+        "title": "Schroth et al. (2024 online; 2025 issue). SMA Update in Best Practices: Recommendations for Treatment Considerations",
+        "url": "https://doi.org/10.1212/CPJ.0000000000200374"
+      },
+      {
+        "title": "General Medical Council. The seven principles of decision making and consent",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent/the-seven-principles-of-decision-making-and-consent"
+      },
+      {
+        "title": "General Medical Council. Supporting patients\u2019 decision making",
+        "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent/the-dialogue-leading-to-a-decision-continued-1"
+      },
+      {
+        "title": "NICE. Shared decision making (NG197): Recommendations",
+        "url": "https://www.nice.org.uk/guidance/ng197/chapter/recommendations"
+      },
+      {
+        "title": "Agency for Healthcare Research and Quality. Use the Teach-Back Method: Tool 5 (2024)",
+        "url": "https://www.ahrq.gov/health-literacy/improve/precautions/tool5.html"
+      }
+    ]
+  }
+]

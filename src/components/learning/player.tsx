@@ -14,25 +14,25 @@ type Playback={embedUrl:string;expiresAt:string;transcript:string;sources:string
 type StreamPlayer={currentTime:number;addEventListener:(name:string,cb:()=>void)=>void;removeEventListener:(name:string,cb:()=>void)=>void};
 declare global{interface Window{Stream?:(el:HTMLIFrameElement)=>StreamPlayer}}
 async function api<T>(url:string,body?:unknown,signal?:AbortSignal):Promise<T>{const r=await fetch(url,{cache:'no-store',signal,...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Please try again.');return j;}
-function LearningVideo({lesson,onError,onPosition}:{lesson:Lesson;onError:(message:string)=>void;onPosition:(slug:string,position:number)=>void}){
+export function LearningVideo({lesson,onError,onPosition,endpoint='/api/learning',playbackEndpoint='/api/learning/playback',persistProgress=true}:{lesson:Pick<Lesson,'slug'|'title'|'duration'|'position'>;onError:(message:string)=>void;onPosition:(slug:string,position:number)=>void;endpoint?:string;playbackEndpoint?:string;persistProgress?:boolean}){
   const [playback,setPlayback]=useState<Playback|null>(null),[sdk,setSdk]=useState(false),[attempt,setAttempt]=useState(0),[error,setError]=useState(''),[startTime,setStartTime]=useState(Math.floor(lesson.position));
   const iframe=useRef<HTMLIFrameElement>(null),position=useRef(lesson.position),last=useRef(0);
-  useEffect(()=>{const c=new AbortController();api<Playback>(`/api/learning/playback?lesson=${encodeURIComponent(lesson.slug)}`,undefined,c.signal).then(pb=>{setStartTime(Math.floor(position.current));setPlayback(pb);}).catch(e=>{if(!c.signal.aborted)setError(e.message);});return()=>c.abort();},[lesson.slug,attempt]);
+  useEffect(()=>{const c=new AbortController();api<Playback>(`${playbackEndpoint}${playbackEndpoint.includes('?')?'&':'?'}${playbackEndpoint.includes('clinician-learning')?'playback':'lesson'}=${encodeURIComponent(lesson.slug)}`,undefined,c.signal).then(pb=>{setStartTime(Math.floor(position.current));setPlayback(pb);}).catch(e=>{if(!c.signal.aborted)setError(e.message);});return()=>c.abort();},[lesson.slug,attempt,playbackEndpoint]);
   useEffect(()=>{
     if(!sdk||!playback||!iframe.current||!window.Stream)return;
     const player=window.Stream(iframe.current);
     const seek=()=>{if(position.current>1&&position.current<lesson.duration-2)player.currentTime=position.current;};
-    const save=()=>{position.current=player.currentTime;if(!Number.isFinite(position.current))return;api('/api/learning',{action:'progress',lesson:lesson.slug,position:position.current}).then(()=>onPosition(lesson.slug,position.current)).catch(()=>onError('Your playback position could not be saved. Check your connection.'));};
+    const save=()=>{position.current=player.currentTime;if(!Number.isFinite(position.current))return;(persistProgress?api(endpoint,{action:'progress',lesson:lesson.slug,position:position.current}):Promise.resolve()).then(()=>onPosition(lesson.slug,position.current)).catch(()=>onError('Your playback position could not be saved. Check your connection.'));};
     const tick=()=>{position.current=player.currentTime;if(Date.now()-last.current>15000){last.current=Date.now();save();}};
     const failed=()=>setError('The video could not play. Please reload the video.');
     player.addEventListener('loadedmetadata',seek);player.addEventListener('timeupdate',tick);player.addEventListener('pause',save);player.addEventListener('ended',save);player.addEventListener('error',failed);
     const expires=window.setTimeout(()=>{setPlayback(null);setAttempt(x=>x+1);},Math.max(1000,new Date(playback.expiresAt).getTime()-Date.now()-60000));
-    return()=>{clearTimeout(expires);player.removeEventListener('loadedmetadata',seek);player.removeEventListener('timeupdate',tick);player.removeEventListener('pause',save);player.removeEventListener('ended',save);player.removeEventListener('error',failed);if(Number.isFinite(player.currentTime)){onPosition(lesson.slug,player.currentTime);void fetch('/api/learning',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'progress',lesson:lesson.slug,position:player.currentTime}),keepalive:true});}};
-  },[sdk,playback,lesson.slug,lesson.duration,onError,onPosition]);
+    return()=>{clearTimeout(expires);player.removeEventListener('loadedmetadata',seek);player.removeEventListener('timeupdate',tick);player.removeEventListener('pause',save);player.removeEventListener('ended',save);player.removeEventListener('error',failed);if(Number.isFinite(player.currentTime)){onPosition(lesson.slug,player.currentTime);if(persistProgress)void fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'progress',lesson:lesson.slug,position:player.currentTime}),keepalive:true});}};
+  },[sdk,playback,lesson.slug,lesson.duration,onError,onPosition,endpoint,persistProgress]);
   // Cloudflare checks the embedding origin. Share only the site origin, never the private account path.
-  return <><Script src="https://embed.cloudflarestream.com/embed/sdk.latest.js" onReady={()=>setSdk(true)}/>{error?<div className={styles.videoLoading} role="alert"><div><p>{error}</p><button className="btn btn-secondary" onClick={()=>{setError('');setPlayback(null);setAttempt(x=>x+1);}}>Reload video</button></div></div>:playback?<iframe ref={iframe} referrerPolicy="origin" className={styles.video} src={`${playback.embedUrl}?primaryColor=%23986c48&letterboxColor=%23173a2b&startTime=${startTime}`} title={lesson.title} allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen/>:<div className={styles.videoLoading} role="status">Preparing your video…</div>}<p className={styles.note}>English captions are available in the player. Your place is saved as you watch.</p>{playback&&<details className={styles.panel}><summary>Read the lesson transcript</summary><div className={styles.transcript}>{playback.transcript}</div><h3>Sources and further reading</h3><div className={styles.sources}>{playback.sources}</div></details>}</>;
+  return <><Script src="https://embed.cloudflarestream.com/embed/sdk.latest.js" onReady={()=>setSdk(true)}/>{error?<div className={styles.videoLoading} role="alert"><div><p>{error}</p><button className="btn btn-secondary" onClick={()=>{setError('');setPlayback(null);setAttempt(x=>x+1);}}>Reload video</button></div></div>:playback?<iframe ref={iframe} referrerPolicy="origin" className={styles.video} src={`${playback.embedUrl}?primaryColor=%23986c48&letterboxColor=%23173a2b&startTime=${startTime}`} title={lesson.title} allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen/>:<div className={styles.videoLoading} role="status">Preparing your video…</div>}<p className={styles.note}>English captions are available in the player. {persistProgress?'Your place is saved as you watch.':'Preview playback is excluded from learning records.'}</p>{playback&&<details className={styles.panel}><summary>Read the lesson transcript</summary><div className={styles.transcript}>{playback.transcript}</div><h3>Sources and further reading</h3><div className={styles.sources}>{playback.sources.split(/(https?:\/\/[^\s]+)/g).map((part,i)=>/^https?:\/\//.test(part)?<a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a>:part)}</div></details>}</>;
 }
-function Quiz({lesson,completed}:{lesson:Lesson;completed:()=>void}){
+export function Quiz({lesson,completed,endpoint='/api/learning',description='Answer three questions after watching. Two correct answers complete the lesson. Read the explanations and try again whenever you need.',passedMessage='Lesson completed.'}:{lesson:Pick<Lesson,'slug'|'questions'|'latest'>;completed:()=>void;endpoint?:string;description?:string;passedMessage?:string}){
   const [answers,setAnswers]=useState<Record<string,number>>({});
   const [result,setResult]=useState<Result|null>(null);
   const [busy,setBusy]=useState(false);
@@ -55,7 +55,7 @@ function Quiz({lesson,completed}:{lesson:Lesson;completed:()=>void}){
     if(busy||result)return;
     setBusy(true);setError('');
     try{
-      const r=await api<Result>('/api/learning',{action:'quiz',lesson:lesson.slug,answers:lesson.questions.map(q=>answers[q.id])});
+      const r=await api<Result>(endpoint,{action:'quiz',lesson:lesson.slug,answers:lesson.questions.map(q=>answers[q.id])});
       setResult(r);
       if(r.passed)completed();
     }catch(e){setError(e instanceof Error?e.message:'Please try again.');}
@@ -66,7 +66,7 @@ function Quiz({lesson,completed}:{lesson:Lesson;completed:()=>void}){
   return <section className={`${styles.panel} ${styles.quizPanel}`}>
     <p className={styles.eyebrow}>Put it into practice</p>
     <h2 ref={heading} tabIndex={-1} className={styles.quizFocus}>Check your understanding.</h2>
-    <p>Answer three questions after watching. Two correct answers complete the lesson. Read the explanations and try again whenever you need.</p>
+    <p>{description}</p>
     {lesson.latest&&!result&&<p className={styles.note}>Last attempt: {lesson.latest.score} of {lesson.latest.total} correct.</p>}
     {error&&<p role="alert" className={styles.error}>{error}</p>}
     <form onSubmit={submit} aria-busy={busy}>
@@ -80,7 +80,7 @@ function Quiz({lesson,completed}:{lesson:Lesson;completed:()=>void}){
       <button type="submit" className="btn btn-primary" disabled={busy||Boolean(result)}>{busy?'Saving answers…':result?'Answers checked':'Check my answers →'}</button>
     </form>
     {result&&<div className={styles.quizFeedback} role="region" aria-label="Your quiz results">
-      <p ref={summary} tabIndex={-1} role="status" className={`${styles.success} ${styles.quizFocus}`}><strong>{result.score} of {result.total} correct.</strong> {result.passed?'Lesson completed.':'Review the explanations and try again.'}</p>
+      <p ref={summary} tabIndex={-1} role="status" className={`${styles.success} ${styles.quizFocus}`}><strong>{result.score} of {result.total} correct.</strong> {result.passed?passedMessage:'Review the explanations and try again.'}</p>
       {result.results.map((x,i)=><div className={styles.explanation} key={x.id}><strong>{i+1}. {x.correct?'Correct':'Review this answer'}</strong><p>{x.explanation}</p></div>)}
       <button type="button" className={`btn btn-secondary ${styles.quizRetry}`} onClick={retry}>Try the questions again</button>
     </div>}

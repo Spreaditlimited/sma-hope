@@ -14,6 +14,7 @@ const accountItems: Item[] = [
   { label: "Inbox", href: "/account/inbox", icon: "mail" },
   { label: "Diagnostic access", href: "/account/diagnostics", icon: "heart" },
   { label: "Clinician network", href: "/account/clinician", icon: "people" },
+  { label: "Clinician learning", href: "/account/clinician/learning", icon: "book" },
   { label: "My learning", href: "/account/learn", icon: "book" },
   { label: "Course feedback", href: "/account/learn/feedback", icon: "heart" },
   { label: "Email preferences", href: "/account/email-preferences", icon: "settings" },
@@ -29,6 +30,7 @@ const adminItems: Item[] = [
   { label: "Diagnostic access", href: "/admin/diagnostics", icon: "heart" },
   { label: "Funding", href: "/admin/funding", icon: "file" },
   { label: "Notices", href: "/admin/notices", icon: "mail" },
+  { label: "Clinician learning", href: "/admin/learning/clinicians", icon: "book" },
   { label: "Learning", href: "/admin/learning", icon: "book" },
   { label: "Course feedback", href: "/admin/learning/feedback", icon: "heart" },
   { label: "Learning emails", href: "/admin/marketing", icon: "settings" },
@@ -56,8 +58,8 @@ export function WorkspaceShell({
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
-  const items = (admin ? adminItems : accountItems).filter(
-    (i) => !["/admin/settings", "/admin/diagnostics", "/admin/funding", "/admin/notices"].includes(i.href) || role === "admin",
+  const items = (admin ? adminItems : accountItems).filter(i=>i.href!=="/account/clinician/learning"||pathname.startsWith("/account/clinician/learning")).filter(
+    (i) => !["/admin/settings", "/admin/diagnostics", "/admin/funding", "/admin/notices", "/admin/learning/clinicians"].includes(i.href) || role === "admin",
   );
   async function signOut() {
     setSigningOut(true);
@@ -77,7 +79,7 @@ export function WorkspaceShell({
   }
   return (
     <div
-      className={`workspace ${admin ? "workspace-admin" : "workspace-account"} ${pathname === "/account/learn" ? learningStyles.learningShell : ""}`}
+      className={`workspace ${admin ? "workspace-admin" : "workspace-account"} ${(pathname === "/account/learn" || pathname === "/account/clinician/learning" || pathname.endsWith("/clinicians/preview")) ? learningStyles.learningShell : ""}`}
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
       }}
@@ -157,12 +159,12 @@ export function WorkspaceShell({
           <div className="workspace-page-heading">
             <div>
               <p className="eyebrow">
-                {admin ? "SMA Hope / Administration" : pathname.startsWith("/account/diagnostics") || pathname.startsWith("/account/clinician") ? "SMA Hope / Diagnostic access" : pathname.startsWith("/account/learn") ? "SMA Hope / Learn with understanding" : pathname.startsWith("/account/inbox") ? "SMA Hope / Your inbox" : "SMA Hope / Your support matters"}
+                {admin ? "SMA Hope / Administration" : pathname.startsWith("/account/clinician/learning") ? "SMA Hope / Clinician learning" : pathname.startsWith("/account/diagnostics") || pathname.startsWith("/account/clinician") ? "SMA Hope / Diagnostic access" : pathname.startsWith("/account/learn") ? "SMA Hope / Learn with understanding" : pathname.startsWith("/account/inbox") ? "SMA Hope / Your inbox" : "SMA Hope / Your support matters"}
               </p>
               <h1>{title}</h1>
               {subtitle && <p>{subtitle}</p>}
             </div>
-            {!pathname.startsWith("/account/learn") && !pathname.startsWith("/account/diagnostics") && !pathname.startsWith("/account/clinician") && !pathname.startsWith("/admin/diagnostics") && !pathname.startsWith("/admin/funding") && !pathname.startsWith("/admin/notices") && !pathname.startsWith("/account/inbox") && <Link href={admin ? pathname === "/admin/learning" ? "/learn/understanding-sma" : "/admin/donations" : "/donate"} className="btn btn-primary">
+            {!pathname.startsWith("/account/learn") && !pathname.startsWith("/account/diagnostics") && !pathname.startsWith("/account/clinician") && !pathname.startsWith("/admin/diagnostics") && !pathname.startsWith("/admin/learning/clinicians") && !pathname.startsWith("/admin/funding") && !pathname.startsWith("/admin/notices") && !pathname.startsWith("/account/inbox") && <Link href={admin ? pathname === "/admin/learning" ? "/learn/understanding-sma" : "/admin/donations" : "/donate"} className="btn btn-primary">
               {admin ? pathname === "/admin/learning" ? "View course" : "View donations" : "Make a donation"}
               <Icon name="arrow" size={16} />
             </Link>}

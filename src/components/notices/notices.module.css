@@ -15,4 +15,4 @@
 
 .tabs button{white-space:nowrap}
 @media(max-width:640px){.actions{align-items:stretch}}
-@media(max-width:767px){.bell~:global(.workspace-site-link){display:none}:global(.workspace-account .workspace-topbar)>div:first-of-type{min-width:0;flex:1}:global(.workspace-account .workspace-topbar)>div:first-of-type strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:767px){.bell~:global(.workspace-site-link){display:none}}

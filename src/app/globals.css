@@ -1918,3 +1918,6 @@ button, input, select, textarea { font-family: var(--font-body), system-ui, sans
 
 /* Keep v3 verification invisible; CaptchaNotice supplies visible attribution. */
 .grecaptcha-badge { visibility: hidden !important; }
+
+/* Keep workspace title truncation global; CSS modules require local selectors. */
+@media(max-width:767px){.workspace-account .workspace-topbar>div:first-of-type{min-width:0;flex:1}.workspace-account .workspace-topbar>div:first-of-type strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
