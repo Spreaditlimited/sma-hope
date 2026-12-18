@@ -1,5 +1,5 @@
 import "server-only";
-import { attachDatabasePool } from "@vercel/functions";
+import { attachMySqlPool } from "./vercel-pool";
 import { createPool, type Pool } from "mysql2";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -24,7 +24,7 @@ export function getPool() {
     connectionLimit: process.env.VERCEL ? 2 : 3, maxIdle: 0, waitForConnections: true, queueLimit: 30,
     connectTimeout: 10000, idleTimeout: process.env.VERCEL ? 5000 : 30000, timezone: "Z", decimalNumbers: true,
   });
-  if (process.env.VERCEL) attachDatabasePool(pool);
+  if (process.env.VERCEL) attachMySqlPool(pool);
   shared.smahopePool = pool;
   return pool;
 }
